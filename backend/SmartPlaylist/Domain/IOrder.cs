@@ -15,28 +15,28 @@ namespace SmartPlaylist.Domain
 
         public static BaseItem[] Sort(BaseItem[] items, SmartPlaylist smartPlaylist, params IOrder[] orders)
         {
-
-            foreach (IOrder order in orders)
-            {
-                order.SmartPlaylist = smartPlaylist;
-            }
-
             if (orders.Any(x => x.IsShuffle))
                 return items.Shuffle();
 
             if (orders.Length == 0)
                 return items;
 
+            var firstOrder = orders[0];
+            var firstFunction = firstOrder.GetFunction(smartPlaylist);
             var orderedEnumerator = orders[0].Direction == SortOrder.Ascending
-                ? orders[0].Comparer == null ? items.OrderBy(orders[0].Function) : items.OrderBy(x => x, orders[0].Comparer)
-                : orders[0].Comparer == null ? items.OrderByDescending(orders[0].Function) : items.OrderByDescending(x => x, orders[0].Comparer);
+                ? firstOrder.Comparer == null ? items.OrderBy(firstFunction) : items.OrderBy(x => x, firstOrder.Comparer)
+                : firstOrder.Comparer == null ? items.OrderByDescending(firstFunction) : items.OrderByDescending(x => x, firstOrder.Comparer);
 
 
             if (orders.Length > 1)
             {
-                orderedEnumerator = orders.Skip(1).Aggregate(orderedEnumerator, (current, thenBy) => thenBy.Direction == SortOrder.Ascending
-                 ? thenBy.Comparer == null ? current.ThenBy(thenBy.Function) : current.ThenBy(x => x, thenBy.Comparer)
-                 : thenBy.Comparer == null ? current.ThenByDescending(thenBy.Function) : current.ThenByDescending(x => x, thenBy.Comparer));
+                orderedEnumerator = orders.Skip(1).Aggregate(orderedEnumerator, (current, thenBy) =>
+                {
+                    var function = thenBy.GetFunction(smartPlaylist);
+                    return thenBy.Direction == SortOrder.Ascending
+                        ? thenBy.Comparer == null ? current.ThenBy(function) : current.ThenBy(x => x, thenBy.Comparer)
+                        : thenBy.Comparer == null ? current.ThenByDescending(function) : current.ThenByDescending(x => x, thenBy.Comparer);
+                });
             }
 
             return orderedEnumerator.ToArray();
@@ -100,9 +100,9 @@ namespace SmartPlaylist.Domain
 
         public virtual bool IsShuffle => false;
         public virtual Func<BaseItem, IComparable> Function => x => (IComparable)x;
+        public virtual Func<BaseItem, IComparable> GetFunction(SmartPlaylist smartPlaylist) => Function;
         public virtual IComparer<BaseItem> Comparer { get; }
         public virtual SortOrder Direction => SortOrder.Ascending;
-        public virtual SmartPlaylist SmartPlaylist { get; set; }
     }
 
     public class OrderRandom : IOrder
@@ -168,11 +168,7 @@ namespace SmartPlaylist.Domain
     public class OrderLeastPlayed : IOrder
     {
         public override string Name => "Least played";
-        public override Func<BaseItem, IComparable> Function => x =>
-        {
-            //this.SmartPlaylist.Log($"OrderLeastPlayed:{x.Name}:PlayCount:{x.PlayCount}");
-            return x.PlayCount;
-        };
+        public override Func<BaseItem, IComparable> Function => x => x.PlayCount;
     }
 
     public class OrderPlayedDateDesc : IOrder
@@ -185,9 +181,9 @@ namespace SmartPlaylist.Domain
     public class OrderPlayedDateAsc : IOrder
     {
         public override string Name => "Played date asc";
-        public override Func<BaseItem, IComparable> Function => x =>
+        public override Func<BaseItem, IComparable> GetFunction(SmartPlaylist smartPlaylist) => x =>
         {
-            this.SmartPlaylist.Log($"Sort: Last Play date:{x.Name}:{x.LastPlayedDate}");
+            smartPlaylist?.Log($"Sort: Last Play date:{x.Name}:{x.LastPlayedDate}");
             return x.LastPlayedDate;
         };
     }

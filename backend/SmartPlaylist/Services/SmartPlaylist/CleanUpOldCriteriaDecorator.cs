@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -150,9 +151,9 @@ namespace SmartPlaylist.Services.SmartPlaylist
             return _decorated.GetLogFilePath(userId, smartPlaylistId);
         }
 
-        public async Task<string> ExportAsync(string[] smartPlaylistIds)
+        public async Task<string> ExportAsync(IEnumerable<(Guid UserId, string Id)> entries)
         {
-            return await _decorated.ExportAsync(smartPlaylistIds).ConfigureAwait(false);
+            return await _decorated.ExportAsync(entries).ConfigureAwait(false);
         }
 
         public void Delete(string path)

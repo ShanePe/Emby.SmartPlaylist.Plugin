@@ -8,7 +8,10 @@ namespace SmartPlaylist.Domain.Values
 
         public DateValue(DateTimeOffset value)
         {
-            Value = value.Date;
+            var offset = value.Year == 1 && value.Month == 1 && value.Day == 1 && value.Offset > TimeSpan.Zero
+                ? TimeSpan.Zero
+                : value.Offset;
+            Value = new DateTimeOffset(value.Year, value.Month, value.Day, 0, 0, 0, offset);
         }
 
         public override string Kind => "date";
@@ -21,7 +24,7 @@ namespace SmartPlaylist.Domain.Values
 
         protected bool Equals(DateValue other)
         {
-            return Value.Equals(other.Value);
+            return other != null && Value.Date.Equals(other.Value.Date);
         }
 
         public override bool Equals(object obj)
@@ -34,7 +37,7 @@ namespace SmartPlaylist.Domain.Values
 
         public override int GetHashCode()
         {
-            return Value.GetHashCode();
+            return Value.Date.GetHashCode();
         }
 
         public static bool operator ==(DateValue left, DateValue right)
@@ -55,7 +58,9 @@ namespace SmartPlaylist.Domain.Values
 
         public bool IsBetween(DateRangeValue dateRange)
         {
-            return Value >= dateRange.From && Value <= dateRange.To;
+            return dateRange != null
+                && Value.Date >= dateRange.From.Date
+                && Value.Date <= dateRange.To.Date;
         }
     }
 }

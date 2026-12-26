@@ -1,4 +1,16 @@
 # ChangeLog
+## Unreleased
+
+## Version 3.0.8.41030
+  ## Security
+  - Require authentication and enforce playlist ownership on API operations.
+  - Bound playlist imports and validate archive entries before deserialization.
+  - Prevent playlist removal from deleting a library item of the wrong type.
+
+  ## Bug
+  - Compare date criteria by calendar date while preserving item timezone offsets.
+  - Correct the "is not" operator for array-valued criteria and avoid shared sort state.
+
 ## Version 3.0.7.41030
   ## UI
   - Use a lighter icon-only watermark without text.

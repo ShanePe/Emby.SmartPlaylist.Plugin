@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,8 +22,8 @@ namespace SmartPlaylist.Services.SmartPlaylist
 
         public async Task<SmartPlaylistDto> GetSmartPlaylistAsync(Guid smartPlaylistId)
         {
-            return (await GetAllCachedSmartPlaylistAsync().ConfigureAwait(false)).Single(x =>
-                x.Id == smartPlaylistId.ToString());
+            return (await GetAllCachedSmartPlaylistAsync().ConfigureAwait(false)).SingleOrDefault(x =>
+                Guid.TryParse(x.Id, out var playlistId) && playlistId == smartPlaylistId);
         }
 
         public async Task<SmartPlaylistDto[]> LoadPlaylistsAsync(Guid userId)
@@ -80,9 +81,9 @@ namespace SmartPlaylist.Services.SmartPlaylist
             return _decorated.GetLogFilePath(userId, smartPlaylistId);
         }
 
-        public async Task<string> ExportAsync(string[] smartPlaylistIds)
+        public async Task<string> ExportAsync(IEnumerable<(Guid UserId, string Id)> entries)
         {
-            return await _decorated.ExportAsync(smartPlaylistIds).ConfigureAwait(false);
+            return await _decorated.ExportAsync(entries).ConfigureAwait(false);
         }
 
         public void Delete(string path)

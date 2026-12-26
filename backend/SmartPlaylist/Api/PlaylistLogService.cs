@@ -10,6 +10,7 @@ using MediaBrowser.Model.Services;
 
 namespace SmartPlaylist.Api
 {
+    [Authenticated]
     public class PlaylistLogService : IService, IRequiresRequest
     {
         private readonly ISessionContext _sessionContext;
@@ -22,8 +23,14 @@ namespace SmartPlaylist.Api
 
         public async Task Get(LogFileRequest request)
         {
+            if (request == null || !Guid.TryParse(request.Id, out var playlistId))
+                throw new ArgumentException("Invalid smart playlist identifier.");
+
             var user = GetUser();
-            await Request.Response.TransmitFile(Plugin.Instance.SmartPlaylistStore.GetLogFilePath(user.Id, request.Id)
+            if (user == null)
+                throw new SecurityException("A user session is required to access playlist logs.");
+
+            await Request.Response.TransmitFile(Plugin.Instance.SmartPlaylistStore.GetLogFilePath(user.Id, playlistId.ToString("D"))
                 , 0, 0, MediaBrowser.Model.IO.FileShareMode.Read, CancellationToken.None);
         }
 

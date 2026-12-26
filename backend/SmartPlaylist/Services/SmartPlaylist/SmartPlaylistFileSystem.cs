@@ -41,19 +41,29 @@ namespace SmartPlaylist.Services.SmartPlaylist
 
         public string GetSmartPlaylistPath(Guid userId, string playlistId)
         {
+            var normalizedId = NormalizePlaylistId(playlistId);
             var playlistsPath = GetOrCreateSmartPlaylistDir(userId);
-            return Path.Combine(playlistsPath, $"{playlistId}.json");
+            return Path.Combine(playlistsPath, $"{normalizedId}.json");
         }
 
         public string GetSmartPlaylistLog(Guid userId, string playlistId)
         {
+            var normalizedId = NormalizePlaylistId(playlistId);
             var playlistsPath = GetOrCreateSmartPlaylistDir(userId);
-            return Path.Combine(playlistsPath, $"{playlistId}.log");
+            return Path.Combine(playlistsPath, $"{normalizedId}.log");
         }
 
         public bool PlaylistFileExists(Guid userId, string playlistId)
         {
             return File.Exists(GetSmartPlaylistPath(userId, playlistId));
+        }
+
+        private static string NormalizePlaylistId(string playlistId)
+        {
+            if (!Guid.TryParse(playlistId, out var parsedId))
+                throw new ArgumentException("Invalid smart playlist identifier.", nameof(playlistId));
+
+            return parsedId.ToString("D");
         }
     }
 }

@@ -14,6 +14,7 @@ using SmartPlaylist.Services.SmartPlaylist;
 
 namespace SmartPlaylist.Api
 {
+    [Authenticated]
     public class IOService : IService, IRequiresRequest
     {
         private readonly ISmartPlaylistStore _smartPlaylistStore;
@@ -26,17 +27,44 @@ namespace SmartPlaylist.Api
             _smartPlaylistStore = Plugin.Instance.SmartPlaylistStore;
         }
 
-        public void Get(ExportPlaylists request)
+        public async Task Get(ExportPlaylists request)
         {
             string tempFile = string.Empty;
             try
             {
+                if (request == null || string.IsNullOrEmpty(request.payload))
+                    throw new ArgumentException("No playlists were selected for export.");
+
                 byte[] decodedBytes = Convert.FromBase64String(request.payload);
-                string[] ids = Encoding.UTF8.GetString(decodedBytes).Split(',');
-                tempFile = _smartPlaylistStore.ExportAsync(ids).Result;
+                string[] requestedIds = Encoding.UTF8.GetString(decodedBytes).Split(',');
+                var user = GetUser();
+                var isAdminOrApiKey = user == null || user.Policy?.IsAdministrator == true;
+                var entries = new List<(Guid UserId, string Id)>();
+
+                foreach (var requestedId in requestedIds)
+                {
+                    if (!Guid.TryParse(requestedId, out var playlistId))
+                        throw new ArgumentException("Invalid smart playlist identifier.");
+
+                    var playlist = await _smartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false);
+                    if (playlist == null)
+                        continue;
+
+                    if (!isAdminOrApiKey && playlist.UserId != user.Id)
+                        throw new SecurityException("Access denied to another user's smart playlist.");
+
+                    entries.Add((playlist.UserId, playlistId.ToString("D")));
+                }
+
+                tempFile = await _smartPlaylistStore.ExportAsync(entries).ConfigureAwait(false);
 
                 Request.Response.AddHeader("Content-Disposition", "attachment; filename=\"" + Path.GetFileName(tempFile) + "\"");
-                Request.Response.TransmitFile(tempFile, 0, 0, MediaBrowser.Model.IO.FileShareMode.Read, System.Threading.CancellationToken.None);
+                await Request.Response.TransmitFile(
+                    tempFile,
+                    0,
+                    0,
+                    MediaBrowser.Model.IO.FileShareMode.Read,
+                    CancellationToken.None).ConfigureAwait(false);
             }
             finally
             {
@@ -45,23 +73,33 @@ namespace SmartPlaylist.Api
             }
         }
 
-        public ResponseDto<string> Post(Import import)
+        public async Task<ResponseDto<string>> Post(Import import)
         {
             try
             {
+                if (import == null)
+                    throw new ArgumentException("Invalid import request.");
+
                 var user = GetUser();
-                if (import.type.Equals("import", StringComparison.OrdinalIgnoreCase))
+                if (user == null)
+                    throw new SecurityException("A user session is required to import playlists.");
+
+                if (string.Equals(import?.type, "import", StringComparison.OrdinalIgnoreCase))
                 {
+                    if (string.IsNullOrEmpty(import.UploadFile)
+                        || import.UploadFile.Length > ((SmartPlaylistStore.MaxImportArchiveBytes + 2L) / 3L * 4L) + 128L)
+                        throw new ArgumentException("Invalid or oversized ZIP upload.");
+
                     DataUrl data = new DataUrl(import.UploadFile);
-                    if (!data.ContentType.Equals("application/zip", StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(data.ContentType, "application/zip", StringComparison.OrdinalIgnoreCase))
                         throw new Exception("Invalid uploaded file, expected a zip file.");
 
-                    var res = _smartPlaylistStore.ImportAsync(data.FileData, user.Id).Result;
+                    var res = await _smartPlaylistStore.ImportAsync(data.FileData, user.Id).ConfigureAwait(false);
 
                     return ResponseDto<string>.CreateSuccess(res);
                 }
 
-                return ResponseDto<string>.CreateSuccess("Uploaded successfully");
+                throw new ArgumentException("Invalid import type.");
             }
             catch (Exception ex)
             {

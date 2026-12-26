@@ -152,26 +152,29 @@ namespace SmartPlaylist.Services
         private void Remove<T>(Domain.SmartPlaylist smartPlaylist, IFolderItemsUpdater folderItemsUpdater, User user, Func<Folder> action) where T : Folder
         {
             BaseItem baseFolder = smartPlaylist.InternalId > 0 ? _libraryManager.GetItemById(smartPlaylist.InternalId) : action();
-            if (baseFolder != null)
+            var typedFolder = GetRemovableFolder<T>(baseFolder);
+            if (typedFolder != null)
             {
-                if (baseFolder is T)
-                {
-                    LibraryUserFolder<T> folder = new LibraryUserFolder<T>(user, (T)baseFolder, smartPlaylist);
-                    folderItemsUpdater.RemoveItems(folder, folder.GetItems(), new BaseItem[] { });
-                }
+                LibraryUserFolder<T> folder = new LibraryUserFolder<T>(user, typedFolder, smartPlaylist);
+                folderItemsUpdater.RemoveItems(folder, folder.GetItems(), new BaseItem[] { });
 
                 try
                 {
-                    _libraryManager.DeleteItem(baseFolder, new DeleteOptions()
+                    _libraryManager.DeleteItem(typedFolder, new DeleteOptions()
                     {
                         DeleteFileLocation = true
                     });
                 }
                 catch (Exception)
                 {
-                    _libraryManager.DeleteItems(new long[] { baseFolder.InternalId });
+                    _libraryManager.DeleteItems(new long[] { typedFolder.InternalId });
                 }//TODO: This needs to be fixed, as it work intermittently, but we don't want to crash out.
             }
+        }
+
+        internal static T GetRemovableFolder<T>(BaseItem baseItem) where T : Folder
+        {
+            return baseItem as T;
         }
 
         public override BaseItem[] GetAllPlaylists()
@@ -244,6 +247,9 @@ namespace SmartPlaylist.Services
             else if (smartPlaylist.SourceType.Equals("Smart Playlist (Execute)", StringComparison.OrdinalIgnoreCase))
             {
                 var linkedPlaylistDto = await _playlistStore.GetSmartPlaylistAsync(Guid.Parse(smartPlaylist.Source.Id));
+                if (linkedPlaylistDto == null || linkedPlaylistDto.UserId != smartPlaylist.UserId)
+                    throw new UnauthorizedAccessException("Access denied to another user's linked smart playlist.");
+
                 if (linkedPlaylistDto.InternalId == -1)
                     throw new Exception("Base linked playlist does not contain any source items.");
 

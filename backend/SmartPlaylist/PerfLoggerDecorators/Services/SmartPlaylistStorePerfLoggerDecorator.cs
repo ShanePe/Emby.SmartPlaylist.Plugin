@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using SmartPlaylist.Contracts;
@@ -87,12 +88,12 @@ namespace SmartPlaylist.PerfLoggerDecorators.Services
             }
         }
 
-        public async Task<string> ExportAsync(string[] ids)
+        public async Task<string> ExportAsync(IEnumerable<(Guid UserId, string Id)> entries)
         {
             string result;
             using (PerfLogger.Create("Exporting"))
             {
-                result = await _decorated.ExportAsync(ids).ConfigureAwait(false);
+                result = await _decorated.ExportAsync(entries).ConfigureAwait(false);
                 return result;
             }
         }

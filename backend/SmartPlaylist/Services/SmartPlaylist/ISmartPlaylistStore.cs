@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using SmartPlaylist.Contracts;
@@ -21,7 +22,7 @@ namespace SmartPlaylist.Services.SmartPlaylist
 
         bool Exists(Guid userId, string smartPlaylistId);
 
-        Task<string> ExportAsync(string[] smartPlaylistIds);
+        Task<string> ExportAsync(IEnumerable<(Guid UserId, string Id)> entries);
         Task<string> ImportAsync(byte[] fileData, Guid userId);
     }
 }

@@ -1,4 +1,5 @@
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Playlists;
 using SmartPlaylist.Services;
 
 namespace SmartPlaylist.Tests;
@@ -39,5 +40,13 @@ public class FolderRepositoryTests
 
         Assert.False(queryCalled);
         Assert.Same(playlistItem, Assert.Single(sourceItems));
+    }
+
+    [Fact]
+    public void Removal_ignores_a_folder_that_is_not_the_expected_playlist_type()
+    {
+        var folder = new Folder();
+
+        Assert.Null(FolderRepository.GetRemovableFolder<Playlist>(folder));
     }
 }

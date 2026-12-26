@@ -12,6 +12,7 @@ using SmartPlaylist.Contracts;
 
 namespace SmartPlaylist.Api
 {
+    [Authenticated]
     public class SmartPlaylistService : IService, IRequiresRequest
     {
         private readonly MessageBus _messageBus;
@@ -32,60 +33,107 @@ namespace SmartPlaylist.Api
 
         public IRequest Request { get; set; }
 
-        public Contracts.ResponseDto<SmartPlaylistDto> Post(SaveSortJobPlaylist request)
+        public async Task<Contracts.ResponseDto<SmartPlaylistDto>> Post(SaveSortJobPlaylist request)
         {
             try
             {
-                var playlist = request;
-                _smartPlaylistValidator.Validate(playlist);
+                if (request == null)
+                    return ResponseDto<SmartPlaylistDto>.CreateError("Invalid playlist payload.");
 
-                Domain.SmartPlaylist smartPlaylist = new Domain.SmartPlaylist(playlist);
+                var user = GetUser();
+                var isAdminOrApiKey = IsAdminOrApiKey(user);
+                if (user == null && request.UserId == Guid.Empty)
+                    throw new SecurityException("Authenticated user context is required.");
 
+                if (!Guid.TryParse(request.Id, out var playlistId))
+                    return ResponseDto<SmartPlaylistDto>.CreateError("Invalid smart playlist identifier.");
+
+                var persistedPlaylist = await _smartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false);
+                if (persistedPlaylist != null)
+                {
+                    EnsurePlaylistAccess(persistedPlaylist, user, isAdminOrApiKey);
+                    request.UserId = persistedPlaylist.UserId;
+                }
+                else if (user != null && !isAdminOrApiKey)
+                {
+                    request.UserId = user.Id;
+                }
+                else if (request.UserId == Guid.Empty && user != null)
+                {
+                    request.UserId = user.Id;
+                }
+
+                if (request.UserId == Guid.Empty)
+                    throw new SecurityException("A playlist owner is required.");
+
+                SetTrustedPlaylistFields(request, persistedPlaylist);
+                _smartPlaylistValidator.Validate(request);
+
+                Domain.SmartPlaylist smartPlaylist = new Domain.SmartPlaylist(request);
                 smartPlaylist.SortJob.LastUpdated = DateTime.Now;
 
-                if (smartPlaylist.SortJob.Enabled)
-                {
-                    if (smartPlaylist.SortJob.NextUpdate == null)
-                        smartPlaylist.SortJob.UpdateNextUpdate();
-                }
+                if (smartPlaylist.SortJob.Enabled && smartPlaylist.SortJob.NextUpdate == null)
+                    smartPlaylist.SortJob.UpdateNextUpdate();
 
                 Contracts.SmartPlaylistDto dto = smartPlaylist.ToDto();
                 _smartPlaylistStore.Save(dto);
 
                 return ResponseDto<SmartPlaylistDto>.CreateSuccess(dto);
             }
+            catch (SecurityException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 Plugin.Instance.Logger.Error($"Error saving smart playlist: {ex.Message}", request);
                 return ResponseDto<SmartPlaylistDto>.CreateError(ex.Message);
             }
         }
-        public Contracts.ResponseDto<SmartPlaylistDto> Post(SaveSmartPlaylist request)
+        public async Task<Contracts.ResponseDto<SmartPlaylistDto>> Post(SaveSmartPlaylist request)
         {
             try
             {
-                var playlist = request;
+                if (request == null)
+                    return ResponseDto<SmartPlaylistDto>.CreateError("Invalid playlist payload.");
+
                 var user = GetUser();
+                var isAdminOrApiKey = IsAdminOrApiKey(user);
+                if (user == null && request.UserId == Guid.Empty)
+                    throw new SecurityException("Authenticated user context is required.");
 
-                playlist.UserId = user.Id;
-                playlist.LastShuffleUpdate = DateTimeOffset.Now.Date;
+                if (!Guid.TryParse(request.Id, out var playlistId))
+                    return ResponseDto<SmartPlaylistDto>.CreateError("Invalid smart playlist identifier.");
 
-                _smartPlaylistValidator.Validate(playlist);
-
-                var persistedPlaylist = GetPlaylistFromStore(Guid.Parse(playlist.Id));
+                var persistedPlaylist = await _smartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false);
                 if (persistedPlaylist != null)
                 {
-                    playlist.InternalId = persistedPlaylist.InternalId;
-                    playlist.ForceCreate = !string.Equals(persistedPlaylist.SmartType, playlist.SmartType, StringComparison.OrdinalIgnoreCase);
-                    playlist.OriginalSmartType = persistedPlaylist.SmartType;
+                    EnsurePlaylistAccess(persistedPlaylist, user, isAdminOrApiKey);
+                    request.UserId = persistedPlaylist.UserId;
                 }
+                else if (user != null && !isAdminOrApiKey)
+                    request.UserId = user.Id;
+                else if (request.UserId == Guid.Empty && user != null)
+                    request.UserId = user.Id;
 
-                playlist.LastUpdated = DateTime.Now;
-                _smartPlaylistStore.Save(playlist);
+                if (request.UserId == Guid.Empty)
+                    throw new SecurityException("A playlist owner is required.");
 
-                _messageBus.Publish(new UpdateSmartPlaylistCommand(Guid.Parse(playlist.Id), ExecutionModes.OnSave));
+                SetTrustedPlaylistFields(request, persistedPlaylist);
+                request.LastShuffleUpdate = DateTimeOffset.Now.Date;
+                _smartPlaylistValidator.Validate(request);
+                await EnsureLinkedSourceAccessAsync(request, user, isAdminOrApiKey).ConfigureAwait(false);
 
-                return ResponseDto<SmartPlaylistDto>.CreateSuccess(playlist);
+                request.LastUpdated = DateTime.Now;
+                _smartPlaylistStore.Save(request);
+
+                _messageBus.Publish(new UpdateSmartPlaylistCommand(playlistId, ExecutionModes.OnSave));
+
+                return ResponseDto<SmartPlaylistDto>.CreateSuccess(request);
+            }
+            catch (SecurityException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -94,21 +142,27 @@ namespace SmartPlaylist.Api
             }
         }
 
-        private Contracts.SmartPlaylistDto GetPlaylistFromStore(Guid playlistId)
-        {
-            var persistedPlaylist = _smartPlaylistStore.GetSmartPlaylistAsync(playlistId);
-            return persistedPlaylist != null ? ((persistedPlaylist.IsFaulted) ? null : persistedPlaylist.Result) : null;
-        }
-
-        public void Delete(DeleteSmartPlaylist request)
+        public async Task Delete(DeleteSmartPlaylist request)
         {
             try
             {
+                if (request == null || !Guid.TryParse(request.Id, out var playlistId))
+                    throw new ArgumentException("Invalid smart playlist identifier.");
+
                 var user = GetUser();
-                var playlist = GetPlaylistFromStore(Guid.Parse(request.Id));
-                if (playlist != null && !request.Keep)
+                var isAdminOrApiKey = IsAdminOrApiKey(user);
+                var playlist = await _smartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false);
+                if (playlist == null)
+                    return;
+
+                EnsurePlaylistAccess(playlist, user, isAdminOrApiKey);
+                if (!request.Keep)
                     _folderRepository.Remove(SmartPlaylistAdapter.Adapt(playlist));
-                _smartPlaylistStore.Delete(user.Id, request.Id);
+                _smartPlaylistStore.Delete(playlist.UserId, playlistId.ToString("D"));
+            }
+            catch (SecurityException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
@@ -119,7 +173,9 @@ namespace SmartPlaylist.Api
         public async Task<object> Get(GetAppData request)
         {
             var user = GetUser();
-            var playlists = await _smartPlaylistStore.LoadPlaylistsAsync(user.Id).ConfigureAwait(false);
+            var playlists = user == null
+                ? await _smartPlaylistStore.GetAllSmartPlaylistsAsync().ConfigureAwait(false)
+                : await _smartPlaylistStore.LoadPlaylistsAsync(user.Id).ConfigureAwait(false);
 
             return new AppDataResponse
             {
@@ -130,6 +186,49 @@ namespace SmartPlaylist.Api
         private User GetUser()
         {
             return _sessionContext.GetUser(Request);
+        }
+
+        private static bool IsAdminOrApiKey(User user)
+        {
+            return user == null || user.Policy?.IsAdministrator == true;
+        }
+
+        private static void EnsurePlaylistAccess(SmartPlaylistDto playlist, User user, bool isAdminOrApiKey)
+        {
+            if (user != null && !isAdminOrApiKey && playlist.UserId != user.Id)
+                throw new SecurityException("Access denied to another user's smart playlist.");
+        }
+
+        private static void SetTrustedPlaylistFields(SmartPlaylistDto request, SmartPlaylistDto persistedPlaylist)
+        {
+            if (persistedPlaylist == null)
+            {
+                request.InternalId = 0;
+                request.ForceCreate = false;
+                request.OriginalSmartType = request.SmartType;
+                return;
+            }
+
+            request.InternalId = persistedPlaylist.InternalId;
+            request.ForceCreate = !string.Equals(
+                persistedPlaylist.SmartType,
+                request.SmartType,
+                StringComparison.OrdinalIgnoreCase);
+            request.OriginalSmartType = string.IsNullOrWhiteSpace(persistedPlaylist.OriginalSmartType)
+                ? persistedPlaylist.SmartType
+                : persistedPlaylist.OriginalSmartType;
+        }
+
+        private async Task EnsureLinkedSourceAccessAsync(SmartPlaylistDto playlist, User user, bool isAdminOrApiKey)
+        {
+            if (isAdminOrApiKey
+                || !string.Equals(playlist.SourceType, "Smart Playlist (Execute)", StringComparison.OrdinalIgnoreCase)
+                || !Guid.TryParse(playlist.Source?.Id, out var linkedId))
+                return;
+
+            var linkedPlaylist = await _smartPlaylistStore.GetSmartPlaylistAsync(linkedId).ConfigureAwait(false);
+            if (linkedPlaylist == null || linkedPlaylist.UserId != user.Id)
+                throw new SecurityException("Access denied to another user's linked smart playlist.");
         }
     }
 }

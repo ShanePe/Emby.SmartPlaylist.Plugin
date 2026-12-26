@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -10,6 +11,11 @@ namespace SmartPlaylist.Services.SmartPlaylist
 {
     public class SmartPlaylistStore : ISmartPlaylistStore
     {
+        public const int MaxImportEntries = 200;
+        public const int MaxImportEntryBytes = 1024 * 1024;
+        public const long MaxImportTotalBytes = 10L * 1024 * 1024;
+        public const int MaxImportArchiveBytes = 12 * 1024 * 1024;
+
         private readonly ISmartPlaylistFileSystem _fileSystem;
         private readonly IJsonSerializer _jsonSerializer;
 
@@ -23,6 +29,8 @@ namespace SmartPlaylist.Services.SmartPlaylist
         public async Task<SmartPlaylistDto> GetSmartPlaylistAsync(Guid smartPlaylistId)
         {
             var fileName = _fileSystem.GetSmartPlaylistFilePath(smartPlaylistId);
+            if (string.IsNullOrEmpty(fileName))
+                return null;
 
             return await LoadPlaylistAsync(fileName).ConfigureAwait(false);
         }
@@ -126,18 +134,30 @@ namespace SmartPlaylist.Services.SmartPlaylist
             return filePath;
         }
 
-        public Task<string> ExportAsync(string[] smartPlaylistIds)
+        public Task<string> ExportAsync(IEnumerable<(Guid UserId, string Id)> entries)
         {
-
             var tempPath = Path.Combine(Path.GetTempPath(), $"Export-{DateTime.Now.ToFileTimeUtc()}.zip");
-            var paths = _fileSystem.GetAllSmartPlaylistFilePaths().Where(p => smartPlaylistIds.Contains(Path.GetFileNameWithoutExtension(p)))
-                .Select(x => new FileInfo(x));
+            var paths = new List<FileInfo>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries ?? Array.Empty<(Guid UserId, string Id)>())
+            {
+                if (!Guid.TryParse(entry.Id, out var playlistId))
+                    continue;
+
+                var filePath = _fileSystem.GetSmartPlaylistPath(entry.UserId, playlistId.ToString("D"));
+                if (File.Exists(filePath) && seen.Add(filePath))
+                    paths.Add(new FileInfo(filePath));
+            }
 
             using (FileStream zipFile = File.Open(tempPath, FileMode.Create))
             using (var archive = new ZipArchive(zipFile, ZipArchiveMode.Create, true))
             {
+                var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var path in paths)
-                    archive.CreateEntryFromFile(path.FullName, path.Name);
+                {
+                    if (usedNames.Add(path.Name))
+                        archive.CreateEntryFromFile(path.FullName, path.Name);
+                }
             }
 
             return Task.FromResult<string>(tempPath);
@@ -153,25 +173,91 @@ namespace SmartPlaylist.Services.SmartPlaylist
 
         public async Task<string> ImportAsync(byte[] fileData, Guid userId)
         {
-            (int add, int update, int fail) stats = (0, 0, 0);
+            if (fileData == null || fileData.Length < 4 || fileData.Length > MaxImportArchiveBytes)
+                throw new ArgumentException("Invalid or oversized ZIP archive.", nameof(fileData));
 
-            var playlistPath = _fileSystem.GetOrCreateSmartPlaylistDir(userId);
+            (int add, int update, int fail) stats = (0, 0, 0);
+            var validator = new SmartPlaylistValidator();
+            var importedIds = new HashSet<Guid>();
+            long totalDecompressedBytes = 0;
+            _fileSystem.GetOrCreateSmartPlaylistDir(userId);
             using (var ms = new MemoryStream(fileData))
             using (var archive = new ZipArchive(ms, ZipArchiveMode.Read, true))
+            {
+                if (archive.Entries.Count > MaxImportEntries)
+                    throw new InvalidOperationException($"Zip archive contains too many entries (maximum {MaxImportEntries}).");
+
                 foreach (var entry in archive.Entries)
                 {
+                    if (string.IsNullOrEmpty(entry.Name) && entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                        continue;
+
                     try
                     {
-                        string fileName = Path.Combine(playlistPath, entry.FullName);
-                        SmartPlaylistDto persistedPL = File.Exists(fileName) ? await LoadPlaylistAsync(fileName) : null;
-                        entry.ExtractToFile(fileName, true);
-
-                        var smartPlaylistDto = await LoadPlaylistAsync(fileName);
-                        smartPlaylistDto.UserId = userId;
-
-                        if (persistedPL != null)
+                        if (entry.FullName.Contains("..")
+                            || entry.FullName.Contains("/")
+                            || entry.FullName.Contains("\\")
+                            || !entry.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+                            || entry.Length > MaxImportEntryBytes)
                         {
-                            smartPlaylistDto.InternalId = persistedPL.InternalId;
+                            stats.fail++;
+                            continue;
+                        }
+
+                        if (!Guid.TryParse(Path.GetFileNameWithoutExtension(entry.Name), out var entryId))
+                        {
+                            stats.fail++;
+                            continue;
+                        }
+
+                        var entryBytes = await ReadBoundedEntryAsync(entry, MaxImportEntryBytes).ConfigureAwait(false);
+                        totalDecompressedBytes += entryBytes.Length;
+                        if (totalDecompressedBytes > MaxImportTotalBytes)
+                            throw new InvalidOperationException("Zip archive exceeds maximum allowed uncompressed size.");
+
+                        SmartPlaylistDto smartPlaylistDto;
+                        using (var entryStream = new MemoryStream(entryBytes, false))
+                            smartPlaylistDto = await _jsonSerializer.DeserializeFromStreamAsync<SmartPlaylistDto>(entryStream)
+                                .ConfigureAwait(false);
+
+                        if (smartPlaylistDto == null || !Guid.TryParse(smartPlaylistDto.Id, out var dtoId) || dtoId != entryId)
+                        {
+                            stats.fail++;
+                            continue;
+                        }
+
+                        if (!importedIds.Add(entryId))
+                        {
+                            stats.fail++;
+                            continue;
+                        }
+
+                        smartPlaylistDto.Id = entryId.ToString("D");
+                        smartPlaylistDto.UserId = userId;
+                        smartPlaylistDto.ForceCreate = false;
+                        smartPlaylistDto.OriginalSmartType = smartPlaylistDto.SmartType;
+                        validator.Validate(smartPlaylistDto);
+
+                        var existingGlobalPath = _fileSystem.GetSmartPlaylistFilePath(entryId);
+                        var expectedUserPath = _fileSystem.GetSmartPlaylistPath(userId, entryId.ToString("D"));
+                        if (!string.IsNullOrEmpty(existingGlobalPath)
+                            && !string.Equals(
+                                Path.GetFullPath(existingGlobalPath),
+                                Path.GetFullPath(expectedUserPath),
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            entryId = Guid.NewGuid();
+                            smartPlaylistDto.Id = entryId.ToString("D");
+                            expectedUserPath = _fileSystem.GetSmartPlaylistPath(userId, smartPlaylistDto.Id);
+                        }
+
+                        var persistedPlaylist = File.Exists(expectedUserPath)
+                            ? await LoadPlaylistAsync(expectedUserPath).ConfigureAwait(false)
+                            : null;
+
+                        if (persistedPlaylist != null)
+                        {
+                            smartPlaylistDto.InternalId = persistedPlaylist.InternalId;
                             stats.update++;
                         }
                         else
@@ -182,13 +268,41 @@ namespace SmartPlaylist.Services.SmartPlaylist
 
                         Save(smartPlaylistDto);
                     }
-                    catch (Exception)
+                    catch (InvalidOperationException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
                     {
                         stats.fail++;
+                        Logger.Instance?.LogError(new Exception(
+                            $"Failed to import playlist entry {entry.Name}: {ex.Message}", ex));
                     }
                 }
+            }
 
             return $"Added: {stats.add}, Updated: {stats.update}, Failed: {stats.fail}";
+        }
+
+        private static async Task<byte[]> ReadBoundedEntryAsync(ZipArchiveEntry entry, int maxBytes)
+        {
+            using (var source = entry.Open())
+            using (var buffer = new MemoryStream())
+            {
+                var chunk = new byte[8192];
+                int read;
+                var total = 0;
+                while ((read = await source.ReadAsync(chunk, 0, chunk.Length).ConfigureAwait(false)) > 0)
+                {
+                    total += read;
+                    if (total > maxBytes)
+                        throw new InvalidOperationException("Zip entry exceeds maximum allowed size.");
+
+                    buffer.Write(chunk, 0, read);
+                }
+
+                return buffer.ToArray();
+            }
         }
     }
 }

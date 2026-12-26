@@ -1,5 +1,7 @@
 using System;
 using System.Threading.Tasks;
+using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Net;
 using MediaBrowser.Model.Services;
 using SmartPlaylist.Contracts;
 using SmartPlaylist.Handlers.Commands;
@@ -9,13 +11,29 @@ using SmartPlaylist.Services.SmartPlaylist;
 
 namespace SmartPlaylist.Api
 {
-    public class PlaylistInfoService : IService
+    [Authenticated]
+    public class PlaylistInfoService : IService, IRequiresRequest
     {
+        private readonly ISessionContext _sessionContext;
+        public IRequest Request { get; set; }
+
+        public PlaylistInfoService(ISessionContext sessionContext)
+        {
+            _sessionContext = sessionContext;
+        }
+
         public async Task<object> Get(GetPlaylistItems request)
         {
-            var persistedPlaylist = await Plugin.Instance.SmartPlaylistStore.GetSmartPlaylistAsync(Guid.Parse(request.Id));
+            if (request == null || !Guid.TryParse(request.Id, out var playlistId))
+                throw new ArgumentException("Invalid smart playlist identifier.");
+
+            var user = GetUser();
+            var persistedPlaylist = await Plugin.Instance.SmartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false);
             if (persistedPlaylist != null)
+            {
+                EnsurePlaylistAccess(persistedPlaylist, user);
                 return getInfo(persistedPlaylist);
+            }
 
             return "{}";
         }
@@ -46,19 +64,36 @@ namespace SmartPlaylist.Api
 
         public async Task<object> Post(ExecutePlaylist request)
         {
+            if (request == null || !Guid.TryParse(request.Id, out var playlistId))
+                throw new ArgumentException("Invalid smart playlist identifier.");
+
+            var user = GetUser();
+            var smartPlaylist = await Plugin.Instance.SmartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false);
+            if (smartPlaylist == null)
+                return "{}";
+
+            EnsurePlaylistAccess(smartPlaylist, user);
+
             new Thread(new ThreadStart(async () =>
             {
-                await Plugin.Instance.SmartPlaylistCommandHandler.HandleAsync(new UpdateSmartPlaylistCommand(Guid.Parse(request.Id), ExecutionModes.Manual));
+                await Plugin.Instance.SmartPlaylistCommandHandler.HandleAsync(
+                    new UpdateSmartPlaylistCommand(playlistId, ExecutionModes.Manual));
             })).Start();
 
-            var smartPlaylist = await Plugin.Instance.SmartPlaylistStore.GetSmartPlaylistAsync(Guid.Parse(request.Id));
-            if (smartPlaylist != null)
-            {
+            return getInfo(smartPlaylist);
+        }
 
-                return getInfo(smartPlaylist);
-            }
+        private User GetUser()
+        {
+            return _sessionContext.GetUser(Request);
+        }
 
-            return "{}";
+        private static void EnsurePlaylistAccess(SmartPlaylistDto playlist, User user)
+        {
+            if (user != null
+                && user.Policy?.IsAdministrator != true
+                && playlist.UserId != user.Id)
+                throw new SecurityException("Access denied to another user's smart playlist.");
         }
     }
 }
