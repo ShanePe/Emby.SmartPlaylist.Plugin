@@ -1,4 +1,53 @@
 # ChangeLog
+## Version 3.0.7.41030
+  ## UI
+  - Use a lighter icon-only watermark without text.
+
+## Version 3.0.6.41030
+  ## UI
+  - Increase the watermark opacity so it is visible against the plugin page.
+
+## Version 3.0.5.41030
+  ## UI
+  - Reduce the watermark opacity and scale it to cover the plugin page.
+
+## Version 3.0.4.41030
+  ## UI
+  - Apply inline layering and opacity styles to the page watermark and version label.
+
+## Version 3.0.3.41030
+  ## UI
+  - Serve the transparent logo watermark through a dedicated image endpoint.
+
+## Version 3.0.2.41030
+  ## UI
+  - Add a faint transparent logo watermark and version label to the plugin page.
+
+## Version 3.0.1.41030
+  ## General
+  - Major version release for Emby 4.10 compatibility and the modernized plugin UI.
+  - Replace the green plugin thumbnail with an abstract Smart Playlist wordmark.
+
+## Version 2.5.1.4855
+  ## Tests
+  - Add regression coverage for rule-group and regular-expression matching.
+
+## Version 2.5.1.4854
+  ## Bug
+  - Pass cancellation tokens to Emby's codec and stream-language queries.
+
+## Version 2.5.1.4853
+  ## Bug
+  - Export the Emby page controller as a callable function for Emby's controller wrapper.
+
+## Version 2.5.1.4852
+  ## Bug
+  - Route the React editor directly through Emby's main menu and version its HTML entrypoint to avoid stale controller references.
+
+## Version 2.5.1.4851
+  ## Bug
+  - Updated the Emby UI controller module and corrected frontend production module resolution.
+
 ## Version 2.5.1.4850
   ## Bug
   - Fixed bug with clearing playlist.

@@ -9,6 +9,7 @@ import { loadAppData } from '~/app/app.data';
 import { AppData } from '~/app/types/appData';
 import { PlaylistList } from '~/app/components/PlaylistList';
 import { PlaylistDetail } from '~/app/components/PlaylistDetail';
+import { version } from '~/emby/app.data';
 import './App.css';
 import { Confirmation } from '~/emby/components/Confirmation';
 import { Modal } from '~/emby/components/Modal';
@@ -88,135 +89,173 @@ export const App: React.FC<AppProps> = props => {
 
     return (
         <>
-            <AppContext.Provider value={appContext}>
-                {loaded && (
-                    <Menu
-                        open={appContext.getPlaylists().length === 0}
-                        menuItems={[
-                            { label: 'Add Smart Playlist', icon: 'add', onClick: () => addNewPlaylist() },
-                            { label: 'Export Playlists', icon: 'arrow_circle_down', onClick: () => setUIFlag(UIFlags.Export) },
-                            { label: 'Import Playlists', icon: 'arrow_circle_up', onClick: () => setUIFlag(UIFlags.Import) }
-                        ]}
-                    />
-                )}
-
-                <ToastContainer containerId='appToast' />
-
-                {(loaded && appContext.getPlaylists().length === 0) && (
-                    <>
-                        <Inline>
-                            <b><u>Welcome to Smart Playlist!</u></b>
-                        </Inline>
-                        <Inline>
-                            <p>You currently do not have any smart playlists or collections added,
-                                to do so, select <b>'Add New Playlist'</b> from the menu on the right.
-                                <i className="md-icon" style={{ fontSize: "x-large" }}>pending</i></p>
-                        </Inline>
-                    </>
-                )}
-
-                {!loaded && (
-                    <div className='app-container'>
-                        <BeatLoader loading={true} color='green' />
-                    </div>
-                )}
-
-                <div className="verticalSection verticalSection-extrabottompadding app-container">
-                    <PlaylistList />
-                </div>
-
-                {editedPlaylist && (
-                    <Modal
-                        confirmLabel="Save"
-                        onClose={() => { dismissToast(); discardPlaylist(); }}
-                        title={isNewPlaylist(editedPlaylist.id) ? 'Add Playlist' : 'Edit Playlist'}
-                        onConfirm={() => { dismissToast(); savePlaylist(); }}
-                    >
-                        <PlaylistContext.Provider
-                            value={createPlaylistContextValue(
-                                editedPlaylist,
-                                appDispatcher,
-                                appContext,
-                            )}
-                        >
-                            <PlaylistEditor />
-                        </PlaylistContext.Provider>
-                    </Modal>
-                )}
-
-                {viewPlaylistInfo && (
-                    <Modal
-                        confirmLabel='Close'
-                        title={`Playlist detail for ${viewPlaylistInfo.name}`}
-                        onClose={() => discardPlaylist()}
-                        onConfirm={() => discardPlaylist()}
-                    >
-                        <PlaylistDetail
-                            playlist={viewPlaylistInfo}
+            <img
+                className="app-brand-watermark"
+                src={`../smartplaylist/watermark.png?v=${version}`}
+                alt=""
+                aria-hidden="true"
+                style={{
+                    position: 'fixed',
+                    inset: 0,
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    opacity: 0.15,
+                    zIndex: 0,
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                }}
+            />
+            <div className="app-content" style={{ position: 'relative', zIndex: 1 }}>
+                <AppContext.Provider value={appContext}>
+                    {loaded && (
+                        <Menu
+                            open={appContext.getPlaylists().length === 0}
+                            menuItems={[
+                                { label: 'Add Smart Playlist', icon: 'add', onClick: () => addNewPlaylist() },
+                                { label: 'Export Playlists', icon: 'arrow_circle_down', onClick: () => setUIFlag(UIFlags.Export) },
+                                { label: 'Import Playlists', icon: 'arrow_circle_up', onClick: () => setUIFlag(UIFlags.Import) }
+                            ]}
                         />
-                    </Modal>
-                )}
+                    )}
 
-                {sortJobPlaylist && (
-                    <Modal
-                        confirmLabel="Save"
-                        onClose={() => discardPlaylist()}
-                        title={`Edit Sort Job for ${sortJobPlaylist.name}`}
-                        onConfirm={() => saveSortJob()}
-                    >
-                        <PlaylistContext.Provider
-                            value={createPlaylistContextValue(
-                                sortJobPlaylist,
-                                appDispatcher,
-                                appContext,
-                            )}
+                    <ToastContainer containerId='appToast' />
+
+                    {(loaded && appContext.getPlaylists().length === 0) && (
+                        <>
+                            <Inline>
+                                <b><u>Welcome to Smart Playlist!</u></b>
+                            </Inline>
+                            <Inline>
+                                <p>You currently do not have any smart playlists or collections added,
+                                    to do so, select <b>'Add New Playlist'</b> from the menu on the right.
+                                    <i className="md-icon" style={{ fontSize: "x-large" }}>pending</i></p>
+                            </Inline>
+                        </>
+                    )}
+
+                    {!loaded && (
+                        <div className='app-container'>
+                            <BeatLoader loading={true} color='green' />
+                        </div>
+                    )}
+
+                    <div className="verticalSection verticalSection-extrabottompadding app-container">
+                        <PlaylistList />
+                    </div>
+
+                    {editedPlaylist && (
+                        <Modal
+                            confirmLabel="Save"
+                            onClose={() => { dismissToast(); discardPlaylist(); }}
+                            title={isNewPlaylist(editedPlaylist.id) ? 'Add Playlist' : 'Edit Playlist'}
+                            onConfirm={() => { dismissToast(); savePlaylist(); }}
                         >
-                            <SortJobEditor />
-                        </PlaylistContext.Provider>
-                    </Modal>
-                )}
+                            <PlaylistContext.Provider
+                                value={createPlaylistContextValue(
+                                    editedPlaylist,
+                                    appDispatcher,
+                                    appContext,
+                                )}
+                            >
+                                <PlaylistEditor />
+                            </PlaylistContext.Provider>
+                        </Modal>
+                    )}
 
-                {confirmation && (
-                    <Confirmation
-                        {...confirmation}
-                        onNo={(data) => discardPlaylist()}
-                        onYes={(data) => {
-                            confirmation.onYes(data);
-                        }}
-                    >
-                    </Confirmation>
-                )}
+                    {viewPlaylistInfo && (
+                        <Modal
+                            confirmLabel='Close'
+                            title={`Playlist detail for ${viewPlaylistInfo.name}`}
+                            onClose={() => discardPlaylist()}
+                            onConfirm={() => discardPlaylist()}
+                        >
+                            <PlaylistDetail
+                                playlist={viewPlaylistInfo}
+                            />
+                        </Modal>
+                    )}
 
-                {uiFlag === UIFlags.Export && (
-                    <Export
-                        playlists={appContext.getPlaylists()}
-                        onClose={() => setUIFlag(UIFlags.None)}
-                        onConfirm={(ids) => doUIFlagResponse(() => {
-                            if (ids.length !== 0)
-                                openUrl(`../smartplaylist/export/${window.btoa(ids.join(','))}`, false);
-                        }, 'Error exporting')}
-                    />
-                )}
+                    {sortJobPlaylist && (
+                        <Modal
+                            confirmLabel="Save"
+                            onClose={() => discardPlaylist()}
+                            title={`Edit Sort Job for ${sortJobPlaylist.name}`}
+                            onConfirm={() => saveSortJob()}
+                        >
+                            <PlaylistContext.Provider
+                                value={createPlaylistContextValue(
+                                    sortJobPlaylist,
+                                    appDispatcher,
+                                    appContext,
+                                )}
+                            >
+                                <SortJobEditor />
+                            </PlaylistContext.Provider>
+                        </Modal>
+                    )}
 
-                {uiFlag === UIFlags.Import && (
-                    <Import
-                        onClose={() => setUIFlag(UIFlags.None)}
-                        onConfirm={(response) => doUIFlagResponse(() => {
-                            if (response.success) {
-                                new Promise<void>((res) => {
-                                    showInfo('Import successful: ' + response.response, false);
-                                    res();
-                                }).then(() => {
-                                    reset();
-                                    loadPlaylists();
-                                });
-                            } else
-                                throw Error(response.error);
+                    {confirmation && (
+                        <Confirmation
+                            {...confirmation}
+                            onNo={(data) => discardPlaylist()}
+                            onYes={(data) => {
+                                confirmation.onYes(data);
+                            }}
+                        >
+                        </Confirmation>
+                    )}
 
-                        }, 'Error importing')}
-                    />
-                )}
-            </AppContext.Provider>
+                    {uiFlag === UIFlags.Export && (
+                        <Export
+                            playlists={appContext.getPlaylists()}
+                            onClose={() => setUIFlag(UIFlags.None)}
+                            onConfirm={(ids) => doUIFlagResponse(() => {
+                                if (ids.length !== 0)
+                                    openUrl(`../smartplaylist/export/${window.btoa(ids.join(','))}`, false);
+                            }, 'Error exporting')}
+                        />
+                    )}
+
+                    {uiFlag === UIFlags.Import && (
+                        <Import
+                            onClose={() => setUIFlag(UIFlags.None)}
+                            onConfirm={(response) => doUIFlagResponse(() => {
+                                if (response.success) {
+                                    new Promise<void>((res) => {
+                                        showInfo('Import successful: ' + response.response, false);
+                                        res();
+                                    }).then(() => {
+                                        reset();
+                                        loadPlaylists();
+                                    });
+                                } else
+                                    throw Error(response.error);
+
+                            }, 'Error importing')}
+                        />
+                    )}
+                </AppContext.Provider>
+                <div
+                    className="app-version-watermark"
+                    aria-label={`Smart Playlist version ${version}`}
+                    title={`Smart Playlist v${version}`}
+                    style={{
+                        position: 'fixed',
+                        right: '1rem',
+                        bottom: '0.75rem',
+                        zIndex: 2,
+                        color: 'var(--theme-text-color, #111)',
+                        opacity: 0.16,
+                        fontSize: '0.7rem',
+                        letterSpacing: '0.08em',
+                        pointerEvents: 'none',
+                        userSelect: 'none',
+                    }}
+                >
+                    v{version}
+                </div>
+            </div>
         </>
     );
 };

@@ -1,9 +1,10 @@
 #!/bin/bash
-version=2.5.1.4850
-cd frontend
-yarn install
-yarn build
-cd ../backend
+version=3.0.7.41030
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$repo_dir/frontend"
+npm ci
+npm run build
+cd "$repo_dir/backend"
 rm -rv SmartPlaylist/bin/Release
 dotnet publish --configuration Release
 cd SmartPlaylist/bin/Release/netstandard2.0/publish

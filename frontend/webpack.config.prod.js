@@ -8,7 +8,7 @@ const { TypedCssModulesPlugin } = require('typed-css-modules-webpack-plugin');
 
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const MiniCssExtractPluginConfig = new MiniCssExtractPlugin({
-    filename: 'smartplaylist.2.5.1.4850.css',
+    filename: 'smartplaylist.3.0.7.41030.css',
 });
 const outDir = path.join(__dirname, '../backend/SmartPlaylist/Configuration');
 
@@ -20,24 +20,31 @@ module.exports = {
             globPattern: 'src/**/*.css',
         }),
         new webpack.NormalModuleReplacementPlugin(/./, function (resource) {
-            if (!resource.context.includes('emby')) {
-                const component = resource.request.match(/[^\/]+$/)[0];
-                const isFileExists = fs.existsSync(
-                    path.resolve(__dirname, `./src/emby/components/${component}.tsx`),
-                );
-                if (isFileExists) {
-                    resource.request = `~/emby/components/${component}`;
-                }
-                const isFileExists2 = fs.existsSync(
-                    path.resolve(__dirname, `./src/emby/${component}.ts`),
-                );
-                if (isFileExists2) {
-                    resource.request = `~/emby/${component}`;
-                }
+            const sourceSegments = resource.context.split(path.sep);
+            const isEmbySource = sourceSegments.some(segment => segment.toLowerCase() === 'emby');
+            const isPluginImport = resource.request.startsWith('~/app/') ||
+                resource.request.startsWith('~/common/');
+
+            if (isEmbySource || !isPluginImport) {
+                return;
+            }
+
+            const component = resource.request.match(/[^\/]+$/)[0];
+            const isFileExists = fs.existsSync(
+                path.resolve(__dirname, `./src/emby/components/${component}.tsx`),
+            );
+            if (isFileExists) {
+                resource.request = `~/emby/components/${component}`;
+            }
+            const isFileExists2 = fs.existsSync(
+                path.resolve(__dirname, `./src/emby/${component}.ts`),
+            );
+            if (isFileExists2) {
+                resource.request = `~/emby/${component}`;
             }
         }),
     ],
-    entry: ['./src/index'],
+    entry: ['./src/emby/controller'],
 
     optimization: {
         minimizer: [
@@ -55,16 +62,17 @@ module.exports = {
     resolve: {
         extensions: ['.ts', '.tsx', '.js', '.css'],
         alias: {
-            '~/*': path.resolve(__dirname, './src'),
-            '~/common': path.resolve(__dirname, './src/common'),
-            '~/app': path.resolve(__dirname, './src/app'),
-            '~/emby': path.resolve(__dirname, './src/emby'),
+            '~': path.resolve(__dirname, './src'),
         },
     },
 
     output: {
         path: outDir,
-        filename: 'smartplaylist.2.5.1.4850.js',
+        filename: 'smartplaylist.3.0.7.41030.js',
+        library: {
+            type: 'amd',
+            export: 'default',
+        },
     },
 
     module: {

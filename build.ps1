@@ -1,54 +1,30 @@
-Function Find-MsBuild([int] $MaxVersion = 2017)
-{
-    $agentPath = "$Env:programfiles (x86)\Microsoft Visual Studio\2017\BuildTools\MSBuild\15.0\Bin\msbuild.exe"
-    $devPath = "$Env:programfiles (x86)\Microsoft Visual Studio\2017\Enterprise\MSBuild\15.0\Bin\msbuild.exe"
-    $proPath = "$Env:programfiles (x86)\Microsoft Visual Studio\2017\Professional\MSBuild\15.0\Bin\msbuild.exe"
-    $communityPath = "$Env:programfiles (x86)\Microsoft Visual Studio\2017\Community\MSBuild\15.0\Bin\msbuild.exe"
-    $fallback2015Path = "${Env:ProgramFiles(x86)}\MSBuild\14.0\Bin\MSBuild.exe"
-    $fallback2013Path = "${Env:ProgramFiles(x86)}\MSBuild\12.0\Bin\MSBuild.exe"
-    $fallbackPath = "C:\Windows\Microsoft.NET\Framework\v4.0.30319"
-		
-    If ((2017 -le $MaxVersion) -And (Test-Path $agentPath)) { return $agentPath } 
-    If ((2017 -le $MaxVersion) -And (Test-Path $devPath)) { return $devPath } 
-    If ((2017 -le $MaxVersion) -And (Test-Path $proPath)) { return $proPath } 
-    If ((2017 -le $MaxVersion) -And (Test-Path $communityPath)) { return $communityPath } 
-    If ((2015 -le $MaxVersion) -And (Test-Path $fallback2015Path)) { return $fallback2015Path } 
-    If ((2013 -le $MaxVersion) -And (Test-Path $fallback2013Path)) { return $fallback2013Path } 
-    If (Test-Path $fallbackPath) { return $fallbackPath } 
-        
-    throw "Yikes - Unable to find msbuild"
+param(
+    [ValidateSet('Debug', 'Release')]
+    [string] $Configuration = 'Debug'
+)
+
+$ErrorActionPreference = 'Stop'
+$frontendDirectory = Join-Path $PSScriptRoot 'frontend'
+$backendSolution = Join-Path $PSScriptRoot 'backend\SmartPlaylist.sln'
+
+Push-Location $frontendDirectory
+try {
+    & npm.cmd ci
+    if ($LASTEXITCODE -ne 0) {
+        throw "npm ci failed with exit code $LASTEXITCODE."
+    }
+
+    & npm.cmd run build
+    if ($LASTEXITCODE -ne 0) {
+        throw "Frontend build failed with exit code $LASTEXITCODE."
+    }
+}
+finally {
+    Pop-Location
 }
 
-$buildConfig = $args[0]
-
-if(!$buildConfig){
-	$buildConfig = "Debug"
-}
-
-$forntendDir ="$PSScriptRoot\frontend"
-$backednDir = "$PSScriptRoot\backend"
-
-$MsBuildExe = Find-MsBuild
-
-
-Push-Location $forntendDir
-yarn install
-yarn build
-$exitCode = $?
-Pop-Location
-
-if (!$exitCode) {
-	exit
-}
-
-Push-Location $backednDir
-
-& $MsBuildExe SmartPlaylist.sln /t:Build /p:Configuration=$buildConfig
-$exitCode = $?
-
-Pop-Location
-
-if (!$exitCode) {
-	exit
+& dotnet build $backendSolution --configuration $Configuration
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
 }
 

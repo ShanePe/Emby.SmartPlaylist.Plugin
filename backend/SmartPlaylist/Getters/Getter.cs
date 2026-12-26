@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using MediaBrowser.Controller.Entities;
 using SmartPlaylist;
 using System.Linq;
@@ -103,7 +104,7 @@ public static class Getter
         {
             if (_audioCodecs == null)
             {
-                _audioCodecs = CreateListValues(() => Plugin.Instance.LibraryManager.GetAudioCodecs(new InternalItemsQuery())
+                _audioCodecs = CreateListValues(() => Plugin.Instance.LibraryManager.GetAudioCodecs(new InternalItemsQuery(), CancellationToken.None)
                                     .Items.OrderBy(x => x).Select(x => ListValue.Create(x)).ToArray());
             }
             return _audioCodecs;
@@ -116,7 +117,7 @@ public static class Getter
         {
             if (_audioLanguages == null)
             {
-                _audioLanguages = CreateListValues(() => Plugin.Instance.LibraryManager.GetStreamLanguages(new InternalItemsQuery(), MediaBrowser.Model.Entities.MediaStreamType.Audio)
+                _audioLanguages = CreateListValues(() => Plugin.Instance.LibraryManager.GetStreamLanguages(new InternalItemsQuery(), MediaBrowser.Model.Entities.MediaStreamType.Audio, CancellationToken.None)
                                     .Items.OrderBy(x => x).Select(x => ListValue.Create(x)).ToArray());
             }
             return _audioLanguages;
@@ -129,7 +130,7 @@ public static class Getter
         {
             if (_subtitleLanguages == null)
             {
-                _subtitleLanguages = CreateListValues(() => Plugin.Instance.LibraryManager.GetStreamLanguages(new InternalItemsQuery(), MediaBrowser.Model.Entities.MediaStreamType.Subtitle)
+                _subtitleLanguages = CreateListValues(() => Plugin.Instance.LibraryManager.GetStreamLanguages(new InternalItemsQuery(), MediaBrowser.Model.Entities.MediaStreamType.Subtitle, CancellationToken.None)
                     .Items.OrderBy(x => x).Select(x => ListValue.Create(x)).ToArray());
             }
             return _subtitleLanguages;
@@ -142,7 +143,7 @@ public static class Getter
         {
             if (_videoCodecs == null)
             {
-                _videoCodecs = CreateListValues(() => Plugin.Instance.LibraryManager.GetVideoCodecs(new InternalItemsQuery())
+                _videoCodecs = CreateListValues(() => Plugin.Instance.LibraryManager.GetVideoCodecs(new InternalItemsQuery(), CancellationToken.None)
                                                         .Items.OrderBy(x => x).Select(x => ListValue.Create(x)).ToArray());
             }
             return _videoCodecs;

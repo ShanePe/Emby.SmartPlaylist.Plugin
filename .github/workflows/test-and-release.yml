@@ -1,0 +1,141 @@
+name: Test and Release
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Calculate release version
+        id: version
+        env:
+          EVENT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin master --tags
+
+          latest_plugin_tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+          latest_plugin_commit="$(git rev-list -n 1 "$latest_plugin_tag")"
+          if git merge-base --is-ancestor "$EVENT_SHA" "$latest_plugin_commit"; then
+            echo "This push is already included in release $latest_plugin_tag."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          emby_version="$(gh api repos/MediaBrowser/Emby.Releases/releases/latest --jq .tag_name)"
+          if [[ ! "$emby_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected latest stable Emby Server version: $emby_version" >&2
+            exit 1
+          fi
+          emby_suffix="${emby_version//./}"
+
+          current_version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' backend/SmartPlaylist/SmartPlaylist.csproj | head -n 1)"
+          if [[ ! "$current_version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "Unexpected plugin version in SmartPlaylist.csproj: $current_version" >&2
+            exit 1
+          fi
+          major="${BASH_REMATCH[1]}"
+          minor="${BASH_REMATCH[2]}"
+          patch="${BASH_REMATCH[3]}"
+
+          latest_plugin_version="${latest_plugin_tag#v}"
+          if [[ "$latest_plugin_version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
+            latest_major="${BASH_REMATCH[1]}"
+            latest_minor="${BASH_REMATCH[2]}"
+            latest_patch="${BASH_REMATCH[3]}"
+            if [[ "$latest_major.$latest_minor" == "$major.$minor" ]] && (( latest_patch >= patch )); then
+              patch=$((latest_patch + 1))
+            fi
+          fi
+
+          version="${major}.${minor}.${patch}.${emby_suffix}"
+          while git show-ref --verify --quiet "refs/tags/v${version}"; do
+            patch=$((patch + 1))
+            version="${major}.${minor}.${patch}.${emby_suffix}"
+          done
+
+          python3 scripts/update_version.py "$version"
+          if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -- \
+              backend/SmartPlaylist/SmartPlaylist.csproj \
+              backend/SmartPlaylist/Plugin.cs \
+              backend/SmartPlaylist/Configuration \
+              frontend/src/emby/app.data.ts \
+              frontend/webpack.config.prod.js \
+              publish.sh
+            git commit \
+              -m "chore: update release version to ${version}" \
+              -m "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
+            git push origin HEAD:master
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Install frontend dependencies
+        if: steps.version.outputs.skip != 'true'
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        if: steps.version.outputs.skip != 'true'
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run regression tests
+        if: steps.version.outputs.skip != 'true'
+        run: dotnet test backend/SmartPlaylist.sln --configuration Release
+
+      - name: Package plugin
+        if: steps.version.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish_dir="$RUNNER_TEMP/smartplaylist-publish"
+          mkdir -p "$publish_dir"
+          dotnet publish backend/SmartPlaylist/SmartPlaylist.csproj \
+            --configuration Release \
+            --output "$publish_dir"
+          zip -j "SmartPlaylist-${{ steps.version.outputs.version }}.zip" "$publish_dir/SmartPlaylist.dll"
+
+      - name: Create GitHub release
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          tag="v${{ steps.version.outputs.version }}"
+          gh release create "$tag" "SmartPlaylist-${{ steps.version.outputs.version }}.zip" \
+            --title "Smart Playlist ${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --target "$(git rev-parse HEAD)"

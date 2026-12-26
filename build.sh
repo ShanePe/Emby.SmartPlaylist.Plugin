@@ -1,8 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-cd frontend
-yarn install
-yarn build
-cd ../backend
-dotnet build --configuration Release
-cd ..
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+cd "$repo_dir/frontend"
+npm ci
+npm run build
+
+cd "$repo_dir/backend"
+dotnet build SmartPlaylist.sln --configuration Release
