@@ -3,6 +3,14 @@
     padding-right: 10px;
 }
 
+.dialogBackdrop {
+    z-index: 10000 !important;
+}
+
+.dialogContainer {
+    z-index: 10001 !important;
+}
+
 .dialog-small {
     top: 0 !important;
     bottom: 0 !important;

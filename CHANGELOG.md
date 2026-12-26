@@ -1,5 +1,7 @@
 # ChangeLog
 ## Unreleased
+  ## UI
+  - Keep playlist dialogs above the Emby sidebar and move playlist actions into their own toolbar.
 
 ## Version 3.0.8.41030
   ## Security

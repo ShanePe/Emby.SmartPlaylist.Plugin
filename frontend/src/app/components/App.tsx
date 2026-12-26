@@ -109,14 +109,18 @@ export const App: React.FC<AppProps> = props => {
             <div className="app-content" style={{ position: 'relative', zIndex: 1 }}>
                 <AppContext.Provider value={appContext}>
                     {loaded && (
-                        <Menu
-                            open={appContext.getPlaylists().length === 0}
-                            menuItems={[
-                                { label: 'Add Smart Playlist', icon: 'add', onClick: () => addNewPlaylist() },
-                                { label: 'Export Playlists', icon: 'arrow_circle_down', onClick: () => setUIFlag(UIFlags.Export) },
-                                { label: 'Import Playlists', icon: 'arrow_circle_up', onClick: () => setUIFlag(UIFlags.Import) }
-                            ]}
-                        />
+                        <div className="app-menu-toolbar">
+                            <span className="app-menu-label">Playlist actions</span>
+                            <Menu
+                                title="Playlist actions"
+                                open={appContext.getPlaylists().length === 0}
+                                menuItems={[
+                                    { label: 'Add Smart Playlist', icon: 'add', onClick: () => addNewPlaylist() },
+                                    { label: 'Export Playlists', icon: 'arrow_circle_down', onClick: () => setUIFlag(UIFlags.Export) },
+                                    { label: 'Import Playlists', icon: 'arrow_circle_up', onClick: () => setUIFlag(UIFlags.Import) }
+                                ]}
+                            />
+                        </div>
                     )}
 
                     <ToastContainer containerId='appToast' />
