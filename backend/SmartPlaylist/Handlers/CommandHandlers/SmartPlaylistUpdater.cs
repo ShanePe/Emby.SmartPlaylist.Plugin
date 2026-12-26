@@ -49,7 +49,11 @@ namespace SmartPlaylist.Handlers.CommandHandlers
             }
             else if (smartPlaylist.UpdateType == UpdateType.Live || (smartPlaylist.IsShuffleUpdateType && smartPlaylist.MonitorMode && !smartPlaylist.IsShuffleDue()))
             {
-                ret = newItems;
+                ret = (smartPlaylist.SmartType == SmartType.Collection &&
+                    smartPlaylist.CollectionMode != CollectionMode.Item) ||
+                    (smartPlaylist.SmartType == SmartType.Playlist && smartPlaylist.NewItemOrder.HasSort)
+                    ? folderItems.Union(newItems, new BaseItemComparer()).ToArray()
+                    : newItems;
             }
             else
             {

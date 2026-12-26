@@ -14,10 +14,18 @@ namespace SmartPlaylist.Domain.CriteriaDefinition.CriteriaDefinitions
         public override Value[] Values { get; } = Getter.OfficialRatings;
         public override Value GetValue(UserItem item)
         {
-            var rating = item.Item.OfficialRating;
-            if (string.IsNullOrEmpty(rating)) return Value.None;
+            return GetInheritedRating(item.Item, current => current.Parent);
+        }
 
-            return ListValue.Create(rating);
+        internal static Value GetInheritedRating(BaseItem item, Func<BaseItem, BaseItem> getParent)
+        {
+            for (var current = item; current != null; current = getParent(current))
+            {
+                if (!string.IsNullOrEmpty(current.OfficialRating))
+                    return ListValue.Create(current.OfficialRating);
+            }
+
+            return Value.None;
         }
 
 

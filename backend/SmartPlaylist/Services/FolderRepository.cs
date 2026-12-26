@@ -259,8 +259,19 @@ namespace SmartPlaylist.Services
             {
                 if ((smartPlaylist.UpdateType == UpdateType.Live || (smartPlaylist.IsShuffleUpdateType && smartPlaylist.MonitorMode)) && smartPlaylist.InternalId > 0 && baseFolder is LibraryUserFolder<Playlist>)
                 {
+                    var playlistItems = GetItemsForFolderId(smartPlaylist, baseFolder.User);
+                    var sourceItems = GetLivePlaylistSourceItems(
+                        playlistItems,
+                        () => userItemsProvider.GetItems(baseFolder.User, Const.SupportedItemTypeNames).ToArray());
+
+                    if (playlistItems.Length == 0)
+                    {
+                        smartPlaylist.Log("Live playlist is empty; scanning the library for matching items.");
+                        return (baseFolder, sourceItems);
+                    }
+
                     smartPlaylist.Log($"Source is {smartPlaylist.Name} {(smartPlaylist.IsShuffleUpdateType ? "[Shuffle:Monitor]" : "[Live]")}");
-                    return (baseFolder, GetItemsForFolderId(smartPlaylist, baseFolder.User));
+                    return (baseFolder, sourceItems);
                 }
                 else
                 {
@@ -268,6 +279,11 @@ namespace SmartPlaylist.Services
                     return (baseFolder, userItemsProvider?.GetItems(baseFolder.User, Const.SupportedItemTypeNames).ToArray());
                 }
             }
+        }
+
+        internal static BaseItem[] GetLivePlaylistSourceItems(BaseItem[] playlistItems, Func<BaseItem[]> getLibraryItems)
+        {
+            return playlistItems.Length > 0 ? playlistItems : getLibraryItems();
         }
 
         public override Folder GetFolder(Domain.SmartPlaylist smartPlaylist)

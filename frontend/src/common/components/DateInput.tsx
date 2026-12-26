@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Input } from '~/common/components/Input';
+import { formatDateInputValue, parseDateInputValue } from '~/common/helpers/date';
 
 type DateTimeType = 'date' | 'datetime-local';
 
@@ -10,19 +11,12 @@ type DateInputProps = {
 };
 
 export const DateInput: React.FC<DateInputProps> = props => {
-    const formatDate = (date: Date) => {
-        if (date instanceof Date) {
-            return date.toISOString().split('T')[0];
-        }
-        return undefined;
-    };
-
     return (
         <>
             <Input
-                value={formatDate(props.value)}
+                value={formatDateInputValue(props.value)}
                 type={props.type}
-                onBlur={e => props.onChange(new Date(e.target.value))}
+                onBlur={e => props.onChange(parseDateInputValue(e.target.value))}
             />
         </>
     );

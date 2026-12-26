@@ -13,6 +13,9 @@
   <ItemGroup>
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SmartPlaylist.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="MediaBrowser.Server.Core" Version="4.9.1.90" />
     <PackageReference Include="System.Memory" Version="4.6.3" />
   </ItemGroup>

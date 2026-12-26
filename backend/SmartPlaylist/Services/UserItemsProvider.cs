@@ -26,11 +26,11 @@ namespace SmartPlaylist.Services
             //return _libraryManager.GetUserRootFolder().GetItems(query).Items;
         }
 
-        private static InternalItemsQuery GetItemsQuery(User user, string[] itemTypes)
+        internal static InternalItemsQuery GetItemsQuery(User user, string[] itemTypes)
         {
             return new InternalItemsQuery(user)
             {
-                IncludeItemTypes = new string[] { "Episode" },
+                IncludeItemTypes = itemTypes,
 
                 Recursive = true,
                 IsVirtualItem = false,

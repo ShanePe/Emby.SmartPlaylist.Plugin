@@ -28,10 +28,12 @@ namespace SmartPlaylist.Services
         public (long internalId, string message) UpdateAsync(UserFolder folder, BaseItem[] newItems)
         {
             (long internalId, string message) ret = (0, string.Empty);
-            if ((folder.SmartPlaylist.IsShuffleUpdateType && folder.SmartPlaylist.IsShuffleDue()) || folder.SmartPlaylist.Limit.HasLimit)
+            bool replacePlaylist = (folder.SmartPlaylist.IsShuffleUpdateType && folder.SmartPlaylist.IsShuffleDue()) ||
+                folder.SmartPlaylist.Limit.HasLimit || folder.SmartPlaylist.NewItemOrder.HasSort;
+            if (replacePlaylist)
                 ClearPlaylist(folder);
 
-            var currentItems = folder.GetItems();
+            var currentItems = replacePlaylist ? Array.Empty<BaseItem>() : folder.GetItems();
 
             if (folder is LibraryUserFolder<Playlist> libraryUserPlaylist)
             {
@@ -75,7 +77,7 @@ namespace SmartPlaylist.Services
             if (toRemove.Any() && folder is LibraryUserFolder<Playlist> playlist)
             {
                 _playlistManager.RemoveFromPlaylist(playlist.InternalId,
-                    toRemove.Select(x => x.ListItemEntryId).ToArray()).ConfigureAwait(true);
+                    toRemove.Select(x => x.ListItemEntryId).ToArray()).GetAwaiter().GetResult();
             }
 
             return toRemove.Count;
@@ -89,10 +91,10 @@ namespace SmartPlaylist.Services
         {
             if (folder is LibraryUserFolder<Playlist> playlist)
             {
-                BaseItem[] items = playlist.Item.GetChildren(folder.User);
+                BaseItem[] items = playlist.GetItems();
                 if (items != null && items.Length > 0)
                 {
-                    _playlistManager.RemoveFromPlaylist(playlist.InternalId, items.Select(c => c.ListItemEntryId).ToArray()).ConfigureAwait(true);
+                    _playlistManager.RemoveFromPlaylist(playlist.InternalId, items.Select(c => c.ListItemEntryId).ToArray()).GetAwaiter().GetResult();
                 }
                 return items == null ? 0 : items.Length;
             }
