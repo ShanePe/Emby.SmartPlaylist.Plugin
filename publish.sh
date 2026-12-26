@@ -1,5 +1,5 @@
 #!/bin/bash
-version=3.0.7.41030
+version=3.0.8.41030
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$repo_dir/frontend"
 npm ci

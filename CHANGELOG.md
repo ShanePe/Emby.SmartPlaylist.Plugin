@@ -10,6 +10,10 @@
   ## Bug
   - Compare date criteria by calendar date while preserving item timezone offsets.
   - Correct the "is not" operator for array-valued criteria and avoid shared sort state.
+  - Replace the obsolete folder flag check with a folder type check during recursive traversal.
+
+  ## Credits
+  - Adapt selected fixes from [EkkoG's Smart Playlist fork](https://github.com/EkkoG/Emby.SmartPlaylist.Plugin). Thanks to EkkoG for the upstream work.
 
 ## Version 3.0.7.41030
   ## UI

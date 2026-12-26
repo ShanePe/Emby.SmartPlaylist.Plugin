@@ -222,7 +222,7 @@ namespace SmartPlaylist.Services
 
         private HashSet<BaseItem> RecurseToChildren(BaseItem item, User user, HashSet<BaseItem> current)
         {
-            if (item.IsFolder)
+            if (item is Folder)
                 GetItemsForFolderId(item.Id, user).ForEach(b => current.Add(b));
             else
                 current.Add(item);

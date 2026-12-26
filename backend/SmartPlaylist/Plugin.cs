@@ -27,7 +27,7 @@ namespace SmartPlaylist
 {
     public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
     {
-        internal const string LegacyPageName = "smartplaylist.3.0.7.41030.html";
+        internal const string LegacyPageName = "smartplaylist.3.0.8.41030.html";
 
         public readonly ILogger Logger;
         private readonly ISessionManager _sessionManager;
@@ -114,7 +114,7 @@ namespace SmartPlaylist
                 new PluginPageInfo
                 {
                     Name = LegacyPageName,
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.html",
                     DisplayName = "Smart Playlist",
                     EnableInMainMenu = true,
                     MenuIcon = "subscriptions",
@@ -123,67 +123,72 @@ namespace SmartPlaylist
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.2.5.1.4850.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.2.5.1.4851.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.2.5.1.4852.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.2.5.1.4853.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.2.5.1.4854.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.2.5.1.4855.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.1.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.2.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.3.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.4.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.5.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.6.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 },
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.7.41030.js",
-                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.7.41030.js"
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.8.41030.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration.smartplaylist.3.0.8.41030.js"
                 }
             };
         }
