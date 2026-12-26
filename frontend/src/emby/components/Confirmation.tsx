@@ -1,4 +1,5 @@
 import * as React from 'react';
+import * as ReactDOM from 'react-dom';
 import { Button } from '~/emby/components/Button';
 import './Modal.css';
 import './Confirmation.css'
@@ -27,7 +28,7 @@ export const Confirmation: React.FC<ConfirmationProps> = props => {
         }
     });
 
-    return (
+    return ReactDOM.createPortal(
         <>
             <div className="dialogBackdrop dialogBackdropOpened" />
             <div className="dialogContainer">
@@ -62,7 +63,8 @@ export const Confirmation: React.FC<ConfirmationProps> = props => {
                     </div>
                 </div>
             </div>
-        </>
+        </>,
+        document.body
     );
 };
 

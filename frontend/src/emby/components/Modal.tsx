@@ -1,4 +1,5 @@
 import * as React from 'react';
+import * as ReactDOM from 'react-dom';
 import { ToastContainer } from 'react-toastify';
 import { Button } from '~/emby/components/Button';
 import './Modal.css';
@@ -14,7 +15,7 @@ export type ModalProps = {
 
 export const Modal: React.FC<ModalProps> = props => {
     if (props.small === undefined) props.small = false;
-    return (
+    return ReactDOM.createPortal(
         <>
 
             <div className="dialogBackdrop dialogBackdropOpened" />
@@ -49,6 +50,7 @@ export const Modal: React.FC<ModalProps> = props => {
                     </div>
                 </div>
             </div>
-        </>
+        </>,
+        document.body
     );
 };
