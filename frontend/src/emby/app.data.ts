@@ -21,7 +21,7 @@ type ApiClient = {
     ajax<T = any>(request: any): Promise<T>;
 };
 
-export const version = "3.0.22.41030-ui19";
+export const version = "3.0.22.41030-ui20";
 
 declare global {
     // tslint:disable-next-line:interface-name

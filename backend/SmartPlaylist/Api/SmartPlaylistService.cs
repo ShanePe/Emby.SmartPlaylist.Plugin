@@ -67,6 +67,9 @@ namespace SmartPlaylist.Api
                     throw new SecurityException("A playlist owner is required.");
 
                 SetTrustedPlaylistFields(request, persistedPlaylist);
+                SetMissingPlaylistDefaults(request);
+                if (request.RulesTree == null || request.RulesTree.Length == 0)
+                    return ResponseDto<SmartPlaylistDto>.CreateError("At least one rule is required.");
                 _smartPlaylistValidator.Validate(request);
 
                 Domain.SmartPlaylist smartPlaylist = new Domain.SmartPlaylist(request);
@@ -77,6 +80,7 @@ namespace SmartPlaylist.Api
 
                 Contracts.SmartPlaylistDto dto = smartPlaylist.ToDto();
                 _smartPlaylistStore.Save(dto);
+                SetPlaylistImageId(dto);
 
                 return ResponseDto<SmartPlaylistDto>.CreateSuccess(dto);
             }
@@ -120,6 +124,9 @@ namespace SmartPlaylist.Api
                     throw new SecurityException("A playlist owner is required.");
 
                 SetTrustedPlaylistFields(request, persistedPlaylist);
+                SetMissingPlaylistDefaults(request);
+                if (request.RulesTree == null || request.RulesTree.Length == 0)
+                    return ResponseDto<SmartPlaylistDto>.CreateError("At least one rule is required.");
                 request.LastShuffleUpdate = DateTimeOffset.Now.Date;
                 _smartPlaylistValidator.Validate(request);
                 await EnsureLinkedSourceAccessAsync(request, user, isAdminOrApiKey).ConfigureAwait(false);
@@ -128,6 +135,7 @@ namespace SmartPlaylist.Api
                 _smartPlaylistStore.Save(request);
 
                 _messageBus.Publish(new UpdateSmartPlaylistCommand(playlistId, ExecutionModes.OnSave));
+                SetPlaylistImageId(request);
 
                 return ResponseDto<SmartPlaylistDto>.CreateSuccess(request);
             }
@@ -177,6 +185,11 @@ namespace SmartPlaylist.Api
                 ? await _smartPlaylistStore.GetAllSmartPlaylistsAsync().ConfigureAwait(false)
                 : await _smartPlaylistStore.LoadPlaylistsAsync(user.Id).ConfigureAwait(false);
 
+            foreach (var playlist in playlists)
+            {
+                SetPlaylistImageId(playlist);
+            }
+
             return new AppDataResponse
             {
                 Playlists = playlists
@@ -201,6 +214,8 @@ namespace SmartPlaylist.Api
 
         private static void SetTrustedPlaylistFields(SmartPlaylistDto request, SmartPlaylistDto persistedPlaylist)
         {
+            request.ImageId = null;
+
             if (persistedPlaylist == null)
             {
                 request.InternalId = 0;
@@ -217,6 +232,28 @@ namespace SmartPlaylist.Api
             request.OriginalSmartType = string.IsNullOrWhiteSpace(persistedPlaylist.OriginalSmartType)
                 ? persistedPlaylist.SmartType
                 : persistedPlaylist.OriginalSmartType;
+        }
+
+        private static void SetPlaylistImageId(SmartPlaylistDto playlist)
+        {
+            var item = playlist.InternalId > 0
+                ? Plugin.Instance.LibraryManager.GetItemById(playlist.InternalId)
+                : null;
+            playlist.ImageId = item?.Id.ToString("D");
+        }
+
+        internal static void SetMissingPlaylistDefaults(SmartPlaylistDto playlist)
+        {
+            playlist.Limit = playlist.Limit ?? new SmartPlaylistLimitDto();
+            playlist.NewItemOrder = playlist.NewItemOrder ?? SmartPlaylistNewItemOrderDto.Default;
+            playlist.SmartType = playlist.SmartType ?? "Playlist";
+            playlist.OriginalSmartType = playlist.OriginalSmartType ?? playlist.SmartType;
+            playlist.CollectionMode = playlist.CollectionMode ?? "Item";
+            playlist.UpdateType = playlist.UpdateType ?? "Live";
+            playlist.SourceType = playlist.SourceType ?? "Media Items";
+            playlist.SortJob = playlist.SortJob ?? SortJobDto.Default;
+            playlist.UISections = playlist.UISections ?? UISectionsDto.Default;
+            playlist.Notes = playlist.Notes ?? string.Empty;
         }
 
         private async Task EnsureLinkedSourceAccessAsync(SmartPlaylistDto playlist, User user, bool isAdminOrApiKey)

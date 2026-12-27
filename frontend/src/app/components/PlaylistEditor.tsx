@@ -15,6 +15,8 @@ import Collapsible from 'react-collapsible';
 import './PlaylistEditor.css'
 import { TextArea } from '~/emby/components/TextArea';
 import { showError } from '~/common/helpers/utils';
+import { getAppPlaylistForPlaylist } from '~/app/state/app.selectors';
+import { previewSmartPlaylist, SmartPlaylistPreview } from '~/emby/app.data';
 type PlaylistEditorProps = {};
 
 
@@ -26,6 +28,8 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
     const basicData = playlistContext.getBasicData();
     const ordersBy = appContext.getOrdersBy();
     var sourceItems = appContext.getSourcesFor(basicData.sourceType);
+    const [preview, setPreview] = React.useState<SmartPlaylistPreview | null>(null);
+    const [previewLoading, setPreviewLoading] = React.useState(false);
 
     return (
         <>
@@ -297,6 +301,72 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                     }}
                 />
             </Collapsible>
+            <section className="smart-playlist-preview" aria-labelledby="smart-playlist-preview-title">
+                <div className="smart-playlist-preview-header">
+                    <div>
+                        <h3 id="smart-playlist-preview-title">Dry-run preview</h3>
+                        <p>Check matching without saving or updating the playlist.</p>
+                    </div>
+                    <button
+                        type="button"
+                        className="emby-button"
+                        disabled={previewLoading}
+                        onClick={async () => {
+                            setPreviewLoading(true);
+                            setPreview(null);
+                            try {
+                                const response = await previewSmartPlaylist(
+                                    getAppPlaylistForPlaylist(playlistContext.getPlaylist())
+                                );
+                                if (!response.success)
+                                    throw new Error(response.error || 'Preview failed.');
+                                setPreview(response.response);
+                            } catch (error) {
+                                showError({ label: 'Preview error', content: error, modal: false });
+                            } finally {
+                                setPreviewLoading(false);
+                            }
+                        }}
+                    >
+                        {previewLoading ? 'Previewing...' : 'Run preview'}
+                    </button>
+                </div>
+                {preview && (
+                    <div className="smart-playlist-preview-results" aria-live="polite">
+                        <div className="smart-playlist-preview-summary">
+                            <div><span>Candidates</span><strong>{preview.totalCandidates}</strong></div>
+                            <div><span>Matched before grouping</span><strong>{preview.matchedBeforeGrouping}</strong></div>
+                            <div><span>Final items</span><strong>{preview.finalCount}</strong></div>
+                            <div><span>Duration</span><strong>{preview.durationMs} ms</strong></div>
+                        </div>
+                        {preview.ruleBreakdown.length > 0 && (
+                            <div className="smart-playlist-preview-breakdown">
+                                <h4>Rule breakdown</h4>
+                                <ul>
+                                {preview.ruleBreakdown.map((rule, index) => (
+                                    <li key={`${rule.ruleLabel}-${index}`}>
+                                        {rule.ruleLabel}: {rule.matchedCount}/{rule.totalEvaluated}
+                                    </li>
+                                ))}
+                                </ul>
+                            </div>
+                        )}
+                        {preview.items.length > 0 && (
+                            <div className="smart-playlist-preview-items">
+                                <h4>Matching items (up to 200)</h4>
+                                <ul>
+                                    {preview.items.map(item => (
+                                        <li key={item.id}>
+                                            {item.name}{item.year ? ` (${item.year})` : ''}
+                                            {item.seriesName ? ` - ${item.seriesName}` : ''}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </section>
             <Collapsible
                 trigger="Notes"
                 open={basicData.uiSections.notes}
