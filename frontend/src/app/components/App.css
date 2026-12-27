@@ -19,6 +19,13 @@
     gap: 0.5rem;
 }
 
+.playlist-action-menu.is-open {
+    padding: 0.25rem;
+    border: 1px solid var(--line-background);
+    border-radius: 999px;
+    background-color: var(--theme-background);
+}
+
 .playlist-action-buttons {
     display: flex;
     align-items: center;
@@ -33,7 +40,7 @@
 }
 
 .playlist-action-menu.is-open .playlist-action-buttons {
-    max-width: 11rem;
+    max-width: 16rem;
     opacity: 1;
     pointer-events: auto;
     transform: translateX(0);
@@ -46,10 +53,12 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
+    flex: 0 0 42px;
     width: 42px;
     height: 42px;
     min-width: 42px;
     min-height: 42px;
+    margin: 0 !important;
     padding: 0 !important;
     border-radius: 50% !important;
     box-shadow: none;
