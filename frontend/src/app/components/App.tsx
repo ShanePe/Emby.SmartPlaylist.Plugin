@@ -137,7 +137,7 @@ export const App: React.FC<AppProps> = props => {
                                     <button
                                         is="emby-button"
                                         type="button"
-                                        className="raised emby-button app-menu-action app-menu-action-primary"
+                                        className="emby-button app-menu-action app-menu-action-primary"
                                         title="Add Smart Playlist"
                                         aria-label="Add Smart Playlist"
                                         onClick={() => {
@@ -150,7 +150,7 @@ export const App: React.FC<AppProps> = props => {
                                     <button
                                         is="emby-button"
                                         type="button"
-                                        className="raised emby-button app-menu-action app-menu-action-secondary"
+                                        className="emby-button app-menu-action app-menu-action-secondary"
                                         title="Export Playlists"
                                         aria-label="Export Playlists"
                                         onClick={() => {
@@ -163,7 +163,7 @@ export const App: React.FC<AppProps> = props => {
                                     <button
                                         is="emby-button"
                                         type="button"
-                                        className="raised emby-button app-menu-action app-menu-action-secondary"
+                                        className="emby-button app-menu-action app-menu-action-secondary"
                                         title="Import Playlists"
                                         aria-label="Import Playlists"
                                         onClick={() => {
@@ -177,7 +177,7 @@ export const App: React.FC<AppProps> = props => {
                                 <button
                                     is="emby-button"
                                     type="button"
-                                    className="raised emby-button playlist-action-toggle"
+                                    className="emby-button playlist-action-toggle"
                                     title="Playlist actions"
                                     aria-label="Playlist actions"
                                     aria-expanded={actionsMenuOpen}

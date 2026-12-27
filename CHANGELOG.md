@@ -4,6 +4,7 @@
   - Keep playlist dialogs above the Emby sidebar and move playlist actions into their own toolbar.
   - Embed and register the stylesheet so the toolbar and dialog layering rules are applied.
   - Present playlist actions in a rounded expandable icon menu.
+  - Make the expanded action buttons circular.
   - Remove the extra divider line beneath playlist cards.
   - Add rounded corners to playlist cards.
 
