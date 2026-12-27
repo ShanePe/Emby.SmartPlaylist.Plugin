@@ -15,7 +15,6 @@ import { Confirmation } from '~/emby/components/Confirmation';
 import { Modal } from '~/emby/components/Modal';
 import BeatLoader from "react-spinners/BeatLoader"
 import { dismissToast, openUrl, showError, showInfo, utils_configure } from '~/common/helpers/utils';
-import { Menu } from './Menu';
 import { Export } from './Export';
 import { Inline } from '~/common/components/Inline';
 import { Import } from './Import';
@@ -110,17 +109,33 @@ export const App: React.FC<AppProps> = props => {
                 <AppContext.Provider value={appContext}>
                     {loaded && (
                         <div className="app-menu-toolbar">
-                            <Menu
-                                inline
-                                triggerLabel="Playlist Actions"
-                                title="Playlist Actions"
-                                open={appContext.getPlaylists().length === 0}
-                                menuItems={[
-                                    { label: 'Add Smart Playlist', icon: 'add', onClick: () => addNewPlaylist() },
-                                    { label: 'Export Playlists', icon: 'arrow_circle_down', onClick: () => setUIFlag(UIFlags.Export) },
-                                    { label: 'Import Playlists', icon: 'arrow_circle_up', onClick: () => setUIFlag(UIFlags.Import) }
-                                ]}
-                            />
+                            <button
+                                is="emby-button"
+                                type="button"
+                                className="raised emby-button app-menu-action"
+                                onClick={() => addNewPlaylist()}
+                            >
+                                <i className="md-icon button-icon button-icon-left">add</i>
+                                <span>Add Smart Playlist</span>
+                            </button>
+                            <button
+                                is="emby-button"
+                                type="button"
+                                className="raised emby-button app-menu-action"
+                                onClick={() => setUIFlag(UIFlags.Export)}
+                            >
+                                <i className="md-icon button-icon button-icon-left">arrow_circle_down</i>
+                                <span>Export Playlists</span>
+                            </button>
+                            <button
+                                is="emby-button"
+                                type="button"
+                                className="raised emby-button app-menu-action"
+                                onClick={() => setUIFlag(UIFlags.Import)}
+                            >
+                                <i className="md-icon button-icon button-icon-left">arrow_circle_up</i>
+                                <span>Import Playlists</span>
+                            </button>
                         </div>
                     )}
 
