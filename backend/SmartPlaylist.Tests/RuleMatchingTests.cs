@@ -1,5 +1,6 @@
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using SmartPlaylist;
 using SmartPlaylist.Contracts;
@@ -170,6 +171,182 @@ public class ListOperatorTests
 public class EmbyPageAssetTests
 {
     [Fact]
+    public void Previous_3_0_22_asset_names_route_to_cache_busted_resources()
+    {
+        var plugin = (Plugin)RuntimeHelpers.GetUninitializedObject(typeof(Plugin));
+        var currentHtml = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui8.html";
+        var currentScript = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui19.js";
+        var currentStylesheet = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui19.css";
+        var pages = plugin.GetPages();
+
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui19.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui18.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui18.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui18.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui17.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui17.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui17.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui16.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui16.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui16.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui15.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui15.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui15.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui14.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui14.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui14.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui13.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui13.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui13.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui12.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui12.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui12.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui11.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui11.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui11.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui10.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui10.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui10.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui9.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui9.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui9.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui8.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui8.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui8.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui7.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui7.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui7.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui6.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui6.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui6.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui5.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui5.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui5.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui4.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui4.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui4.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui3.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui3.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui2.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui2.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui1.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui1.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
+    }
+
+    [Fact]
     public void Current_page_references_an_embedded_controller()
     {
         var assembly = typeof(Plugin).Assembly;
@@ -177,10 +354,13 @@ public class EmbyPageAssetTests
         Assert.False(string.IsNullOrEmpty(version));
 
         var resourceNames = assembly.GetManifestResourceNames();
-        var htmlResourceName = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.{version}.html";
-        Assert.Contains(htmlResourceName, resourceNames);
+        var htmlResourcePrefix = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.{version}";
+        var htmlResourceName = Array.Find(resourceNames, name =>
+            name.StartsWith(htmlResourcePrefix, StringComparison.Ordinal)
+            && name.EndsWith(".html", StringComparison.Ordinal));
+        Assert.NotNull(htmlResourceName);
 
-        using var stream = assembly.GetManifestResourceStream(htmlResourceName);
+        using var stream = assembly.GetManifestResourceStream(htmlResourceName!);
         Assert.NotNull(stream);
         using var reader = new StreamReader(stream!);
         var page = reader.ReadToEnd();

@@ -8,6 +8,7 @@ using MediaBrowser.Controller;
 using MediaBrowser.Controller.Collections;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Playlists;
+using MediaBrowser.Controller.Persistence;
 using MediaBrowser.Controller.Session;
 using MediaBrowser.Model.Drawing;
 using MediaBrowser.Model.Logging;
@@ -27,10 +28,10 @@ namespace SmartPlaylist
 {
     public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
     {
-        private const string CurrentPageName = "smartplaylist.3.0.22.41030.html";
-        private const string CurrentHtmlResourceName = "smartplaylist.3.0.22.41030.html";
-        private const string CurrentStylesheetName = "smartplaylist.3.0.22.41030.css";
-        private const string CurrentScriptName = "smartplaylist.3.0.22.41030.js";
+        private const string CurrentPageName = "smartplaylist.3.0.22.41030-ui19.html";
+        private const string CurrentHtmlResourceName = "smartplaylist.3.0.22.41030-ui8.html";
+        private const string CurrentStylesheetName = "smartplaylist.3.0.22.41030-ui19.css";
+        private const string CurrentScriptName = "smartplaylist.3.0.22.41030-ui19.js";
 
         public readonly ILogger Logger;
         private readonly ISessionManager _sessionManager;
@@ -45,12 +46,15 @@ namespace SmartPlaylist
         public ISmartPlaylistStore SmartPlaylistStore { get; }
         public IUserManager UserManager { get; }
         public ILibraryManager LibraryManager { get; }
+        public IItemRepository ItemRepository { get; }
+        public IUserItemsProvider UserItemsProvider { get; }
         public Dictionary<object, object> GlobalCache { get; } = new Dictionary<object, object>();
         public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer,
             IPlaylistManager playlistManager,
             ILibraryManager libraryManager,
             ILogger logger, IUserManager userManager, IJsonSerializer jsonSerializer,
-            IServerApplicationPaths serverApplicationPaths, ISessionManager sessionManager, ICollectionManager collectionManager)
+            IServerApplicationPaths serverApplicationPaths, ISessionManager sessionManager, ICollectionManager collectionManager,
+            IItemRepository itemRepository)
             : base(applicationPaths, xmlSerializer)
         {
             Logger = logger;
@@ -62,6 +66,7 @@ namespace SmartPlaylist
             var smartPlaylistStore = new SmartPlaylistStorePerfLoggerDecorator(new CacheableSmartPlaylistStore(
                 new CleanupOldCriteriaDecorator(new SmartPlaylistStore(jsonSerializer, smartPlaylistFileSystem))));
             var userItemsProvider = new UserItemsProviderPerfLoggerDecorator(new UserItemsProvider(libraryManager));
+            UserItemsProvider = userItemsProvider;
             var smartPlaylistProvider =
                 new SmartPlaylistProviderPerfLoggerDecorator(new SmartPlaylistProvider(smartPlaylistStore));
             var playlistItemsUpdater =
@@ -78,6 +83,7 @@ namespace SmartPlaylist
                     libraryManager);
 
             LibraryManager = libraryManager;
+            ItemRepository = itemRepository;
             SubscribeMessageHandlers(smartPlaylistProvider, userItemsProvider, FolderRepository,
                 playlistItemsUpdater, smartPlaylistStore, collectionItemsUpdater, libraryManager);
 
@@ -122,6 +128,101 @@ namespace SmartPlaylist
                     EnableInMainMenu = true,
                     MenuIcon = "subscriptions",
                     IsMainConfigPage = true
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui18.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui17.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui16.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui15.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui14.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui13.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui12.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui11.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui10.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui9.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui8.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui7.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui6.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui5.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui4.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui3.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui2.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui1.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
                 },
                 new PluginPageInfo
                 {
@@ -196,6 +297,86 @@ namespace SmartPlaylist
                 new PluginPageInfo
                 {
                     Name = CurrentStylesheetName,
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui18.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui17.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui16.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui15.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui14.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui13.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui12.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui11.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui10.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui9.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui8.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui7.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui6.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui5.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui4.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030.css",
                     EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
                 },
                 new PluginPageInfo
@@ -401,6 +582,101 @@ namespace SmartPlaylist
                 new PluginPageInfo
                 {
                     Name = "smartplaylist.3.0.8.41030.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui11.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui14.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui13.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui15.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui16.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui18.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui17.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui12.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui10.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui9.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui8.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui7.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui6.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui5.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui4.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui3.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui2.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030-ui1.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.22.41030.js",
                     EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
                 },
                 new PluginPageInfo

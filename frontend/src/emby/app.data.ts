@@ -8,6 +8,10 @@ import { toBase64 } from '~/common/helpers/utils';
 type ApiClient = {
     getPluginConfiguration<TConfig>(pluginId: string): Promise<TConfig>;
     updatePluginConfiguration<TConfig>(pluginId: string, config: TConfig): Promise<any>;
+    getImageUrl(
+        itemId: string,
+        options?: { type?: string; maxWidth?: number; maxHeight?: number; quality?: number }
+    ): string;
     serverId(): string;
     deviceId(): string;
     accessToken(): string;
@@ -17,7 +21,7 @@ type ApiClient = {
     ajax<T = any>(request: any): Promise<T>;
 };
 
-export const version = "3.0.22.41030";
+export const version = "3.0.22.41030-ui19";
 
 declare global {
     // tslint:disable-next-line:interface-name
@@ -141,6 +145,83 @@ export const explainPlaylistRules = async (playlist: AppPlaylist): Promise<Serve
         res(convertResponse<ServerResponse<HierarchyString>>(response));
     });
 }
+
+export type SmartPlaylistPreview = {
+    totalCandidates: number;
+    matchedBeforeGrouping: number;
+    finalCount: number;
+    durationMs: number;
+    items: Array<{
+        id: string;
+        internalId: number;
+        name: string;
+        type: string;
+        seriesName?: string;
+        seasonNumber?: number;
+        episodeNumber?: number;
+        year?: number;
+        communityRating?: number;
+        runtimeMinutes?: number;
+    }>;
+    ruleBreakdown: Array<{
+        ruleLabel: string;
+        matchedCount: number;
+        totalEvaluated: number;
+    }>;
+};
+
+export const previewSmartPlaylist = async (playlist: AppPlaylist): Promise<ServerResponse<SmartPlaylistPreview>> => {
+    const response = await window.ApiClient.ajax<ServerResponse<SmartPlaylistPreview>>({
+        url: `../smartplaylist/preview?v=${version}`,
+        type: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+        },
+        data: JSON.stringify(playlist),
+        contentType: 'application/json',
+        dataType: 'json',
+    });
+    return convertResponse(response);
+};
+
+export type DistributePlaylistRequest = {
+    sourcePlaylistId: string;
+    targetUserIds: string[];
+    nameTemplate: string;
+    executeImmediately: boolean;
+};
+
+export type DistributePlaylistResult = {
+    createdCount: number;
+    updatedCount: number;
+    skippedCount: number;
+    targets: Array<{
+        userId: string;
+        userName?: string;
+        playlistId?: string;
+        playlistName?: string;
+        action: string;
+        message: string;
+    }>;
+};
+
+export const distributeSmartPlaylist = async (
+    request: DistributePlaylistRequest,
+): Promise<ServerResponse<DistributePlaylistResult>> => {
+    const response = await window.ApiClient.ajax<ServerResponse<DistributePlaylistResult>>({
+        url: `../smartplaylist/distribute?v=${version}`,
+        type: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+        },
+        data: JSON.stringify(request),
+        contentType: 'application/json',
+        dataType: 'json',
+    });
+    return convertResponse(response);
+};
 
 export const importFile = async (props: Upload): Promise<ServerResponse<string>> => {
 

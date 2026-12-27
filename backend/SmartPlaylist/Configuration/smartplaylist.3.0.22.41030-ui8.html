@@ -9,9 +9,9 @@
 <body>
   <div is="emby-scroller" class="view flex flex-direction-column scrollFrameY flex-grow" data-horizontal="false"
     data-forcescrollbar="true" data-centerfocus="true" data-bindheader="true"
-    data-controller="__plugin/smartplaylist.3.0.22.41030.js" data-title="Smart Playlist"
+    data-controller="__plugin/smartplaylist.3.0.22.41030-ui19.js" data-title="Smart Playlist"
     data-require="formDialogStyle,emby-scroller,emby-input,emby-button,emby-select,emby-checkbox,emby-linkbutton,emby-select">
-    <link rel="stylesheet" href="configurationpage?name=smartplaylist.3.0.22.41030.css&amp;v=3.0.22.41030" />
+    <link rel="stylesheet" href="configurationpage?name=smartplaylist.3.0.22.41030-ui19.css&amp;v=3.0.22.41030-ui19" />
     <style>
       .inline>.selectArrowContainer>div {
         display: none
@@ -948,7 +948,12 @@
 
       .toggle-inner:before {
         content: "On";
+        background-color: hsl(var(--theme-primary-color-hue, 120), var(--theme-primary-color-saturation, 40%), var(--theme-primary-color-lightness, 50%)) !important;
         padding-left: 10px
+      }
+
+      .toggle-checkbox:checked+.toggle-label .toggle-inner:before {
+        background-color: hsl(var(--theme-primary-color-hue, 120), var(--theme-primary-color-saturation, 40%), var(--theme-primary-color-lightness, 50%)) !important
       }
 
       .toggle-inner:after {

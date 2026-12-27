@@ -29,6 +29,183 @@
     font-size: smaller;
 }
 
+.plist-row-has-image .listItemBody {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    width: 124px;
+    height: 124px;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, 0.58);
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    text-align: center;
+}
+
+.plist-row-has-image .listItemBodyText,
+.plist-row-has-image .listItemBodyTextSub {
+    width: 100%;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.96);
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.plist-row-has-image .listItemBodyText {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.plist-row-has-image .listItemBodyTextSub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.plist-row-has-image .plist-icon,
+.plist-row-has-image .popper button,
+.plist-row-has-image .playlist-menu button,
+.plist-row-has-image .playlist-menu .menu-container {
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.plist-row .plist-card-toggle {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    text-align: center;
+}
+
+.plist-row .toggle-switch {
+    top: 0;
+    width: 72px;
+}
+
+.plist-row-has-image .plist-icon-container,
+.plist-row-has-image .popper,
+.plist-row-has-image .playlist-menu .menu-container {
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background-color: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.plist-row-has-image .plist-icon-container {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 4px 7px;
+    border-radius: 999px;
+}
+
+.plist-row-has-image .plist-card-toggle {
+    top: 6px;
+    right: 8px;
+}
+
+.plist-row-disabled .toggle-inner:after {
+    background-color: rgba(145, 0, 0, 0.66);
+}
+
+.plist-row-has-image .plist-icon-container,
+.plist-row-has-image .plist-card-toggle,
+.plist-row-has-image .popper,
+.plist-row-has-image .playlist-menu .menu-container {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease-in-out, visibility 0.15s ease-in-out;
+}
+
+.plist-row.plist-row-has-image .popper {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    width: auto;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px;
+    border-radius: 999px;
+}
+
+.plist-row.plist-row-has-image:hover .plist-icon-container,
+.plist-row.plist-row-has-image:focus-within .plist-icon-container,
+.plist-row.plist-row-has-image:hover .plist-card-toggle,
+.plist-row.plist-row-has-image:focus-within .plist-card-toggle,
+.plist-row.plist-row-has-image:hover .popper,
+.plist-row.plist-row-has-image:focus-within .popper,
+.plist-row.plist-row-has-image:hover .playlist-menu .menu-container,
+.plist-row.plist-row-has-image:focus-within .playlist-menu .menu-container {
+    opacity: 1;
+    visibility: visible;
+}
+
+@media (hover: none) {
+    .plist-row.plist-row-has-image .plist-icon-container,
+    .plist-row.plist-row-has-image .plist-card-toggle,
+    .plist-row.plist-row-has-image .popper {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .plist-row.plist-row-has-image .playlist-menu .menu-container {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.plist-row-has-image .popper button {
+    margin: 0 !important;
+    padding: 4px !important;
+}
+
+.plist-row .popper button:hover,
+.plist-row .popper button :hover {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.plist-row.plist-row-has-image .playlist-menu {
+    right: 8px;
+    bottom: 8px;
+    z-index: 3;
+    display: flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+}
+
+.plist-row-has-image .playlist-menu .menu-container {
+    position: static;
+    display: flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+}
+
 .plist-row .tooltiptext {
     position: absolute;
     right: 10px;
@@ -49,10 +226,6 @@
     padding: 5px !important;
 }
 
-.plist-row .popper button :hover {
-    box-shadow: 0px 6px 20px;
-}
-
 .plist-row:hover .popper {
     visibility: visible;
 }
@@ -66,11 +239,6 @@
 
 .plist-row .playlist-menu {
     box-shadow: 0px 6px 20px;
-}
-
-.sp-icon:hover {
-    box-shadow: 0 0 10px var(--theme-text-color);
-    border-radius: 100%;
 }
 
 .plist-row-disabled {
@@ -87,6 +255,11 @@
 .plist-row-disabled:nth-child(odd) {
     border: 1px solid rgba(255, 0, 0, 0.2) !important;
     background-color: rgba(255, 0, 0, 0.1);
+}
+
+.plist-row-disabled.plist-row-has-image .listItemBody {
+    border-color: rgba(255, 115, 115, 0.78);
+    background-color: rgba(145, 0, 0, 0.66);
 }
 
 .plist-icon-container {

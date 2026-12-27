@@ -5,11 +5,11 @@
     <FileVersion>3.0.22.41030</FileVersion>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030.html" />
-    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030.css" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030-ui8.html" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030-ui19.css" />
     <EmbeddedResource Include="Configuration\thumb.png" />
     <EmbeddedResource Include="Configuration\watermark.png" />
-    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030.js" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030-ui19.js" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
@@ -17,7 +17,7 @@
     <InternalsVisibleTo Include="SmartPlaylist.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MediaBrowser.Server.Core" Version="4.9.1.90" />
-    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="MediaBrowser.Server.Core" Version="4.8.2" />
+    <PackageReference Include="System.Memory" Version="4.5.5" />
   </ItemGroup>
 </Project>
