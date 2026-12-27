@@ -12,7 +12,7 @@ namespace SmartPlaylist.Infrastructure
             foreach (var param in @params)
             {
                 var newParamsDict = GetPropertiesInOrder(param)
-                    .ToDictionary(x => x.Name, y => y.GetValue(param).ToString());
+                    .ToDictionary(x => x.Name, y => y.GetValue(param)?.ToString() ?? "null");
 
                 paramsDict = paramsDict.Concat(newParamsDict)
                     .ToLookup(pair => pair.Key, pair => pair.Value)

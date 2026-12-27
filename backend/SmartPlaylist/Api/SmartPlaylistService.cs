@@ -90,7 +90,7 @@ namespace SmartPlaylist.Api
             }
             catch (Exception ex)
             {
-                Plugin.Instance.Logger.Error($"Error saving smart playlist: {ex.Message}", request);
+                Plugin.Instance.Logger.ErrorException($"Error saving smart playlist: {ex.Message}", ex);
                 return ResponseDto<SmartPlaylistDto>.CreateError(ex.Message);
             }
         }
@@ -145,7 +145,7 @@ namespace SmartPlaylist.Api
             }
             catch (Exception ex)
             {
-                Plugin.Instance.Logger.Error($"Error saving smart playlist: {ex.Message}", request);
+                Plugin.Instance.Logger.ErrorException($"Error saving smart playlist: {ex.Message}", ex);
                 return ResponseDto<SmartPlaylistDto>.CreateError(ex.Message);
             }
         }
