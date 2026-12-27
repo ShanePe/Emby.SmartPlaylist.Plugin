@@ -6,56 +6,76 @@
     flex-flow: wrap;
 }
 
-.app-menu-toolbar {
+.playlist-action-row {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 0.5rem;
-    box-sizing: border-box;
-    width: fit-content;
-    max-width: calc(100% - 30px);
     margin: 0 15px 14px;
-    padding: 0.5rem;
-    border: 1px solid var(--line-background);
-    border-radius: 0.65rem;
-    background-color: var(--theme-background);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.app-content .app-menu-toolbar button.emby-button.raised.app-menu-action {
+.playlist-action-row .app-menu-action {
     display: inline-flex;
     align-items: center;
     min-height: 42px;
     padding: 0.55rem 0.9rem;
     border-radius: 0.45rem;
+    box-shadow: none;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+
+.playlist-action-row .app-menu-action-primary {
     background-color: hsl(
         var(--theme-primary-color-hue),
         var(--theme-primary-color-saturation),
         var(--theme-primary-color-lightness)
     ) !important;
-    color: var(--theme-accent-text-color) !important;
     border: 1px solid hsla(
         var(--theme-primary-color-hue),
         var(--theme-primary-color-saturation),
         var(--theme-primary-color-lightness),
         0.7
     ) !important;
-    box-shadow: none;
-    font-weight: 600;
-    transition: filter 0.15s ease, transform 0.15s ease;
+    color: var(--theme-accent-text-color) !important;
 }
 
-.app-content .app-menu-toolbar button.emby-button.raised.app-menu-action:hover {
+.playlist-action-row .app-menu-action-secondary {
+    background-color: transparent !important;
+    border: 1px solid var(--line-background) !important;
+    color: var(--theme-text-color) !important;
+}
+
+.playlist-action-row .app-menu-action-primary:hover {
     filter: brightness(1.08);
-    transform: translateY(-1px);
 }
 
-.app-content .app-menu-toolbar button.emby-button.raised.app-menu-action:focus-visible {
+.playlist-action-row .app-menu-action-secondary:hover {
+    background-color: hsla(
+        var(--theme-primary-color-hue),
+        var(--theme-primary-color-saturation),
+        var(--theme-primary-color-lightness),
+        0.08
+    ) !important;
+    border-color: hsl(
+        var(--theme-primary-color-hue),
+        var(--theme-primary-color-saturation),
+        var(--theme-primary-color-lightness)
+    ) !important;
+}
+
+.playlist-action-row .app-menu-action:focus-visible {
     outline: 2px solid hsl(
         var(--theme-primary-color-hue),
         var(--theme-primary-color-saturation),
         var(--theme-primary-color-lightness)
     );
     outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .playlist-action-row {
+        justify-content: flex-start;
+    }
 }

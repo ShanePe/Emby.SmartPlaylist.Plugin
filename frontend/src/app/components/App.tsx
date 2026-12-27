@@ -108,11 +108,11 @@ export const App: React.FC<AppProps> = props => {
             <div className="app-content" style={{ position: 'relative', zIndex: 1 }}>
                 <AppContext.Provider value={appContext}>
                     {loaded && (
-                        <div className="app-menu-toolbar" role="toolbar" aria-label="Playlist actions">
+                        <div className="playlist-action-row" role="toolbar" aria-label="Playlist actions">
                             <button
                                 is="emby-button"
                                 type="button"
-                                className="raised emby-button app-menu-action"
+                                className="raised emby-button app-menu-action app-menu-action-primary"
                                 onClick={() => addNewPlaylist()}
                             >
                                 <i className="md-icon button-icon button-icon-left">add</i>
@@ -121,7 +121,7 @@ export const App: React.FC<AppProps> = props => {
                             <button
                                 is="emby-button"
                                 type="button"
-                                className="raised emby-button app-menu-action"
+                                className="raised emby-button app-menu-action app-menu-action-secondary"
                                 onClick={() => setUIFlag(UIFlags.Export)}
                             >
                                 <i className="md-icon button-icon button-icon-left">arrow_circle_down</i>
@@ -130,7 +130,7 @@ export const App: React.FC<AppProps> = props => {
                             <button
                                 is="emby-button"
                                 type="button"
-                                className="raised emby-button app-menu-action"
+                                className="raised emby-button app-menu-action app-menu-action-secondary"
                                 onClick={() => setUIFlag(UIFlags.Import)}
                             >
                                 <i className="md-icon button-icon button-icon-left">arrow_circle_up</i>
