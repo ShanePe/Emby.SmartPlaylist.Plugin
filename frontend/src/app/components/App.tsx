@@ -108,7 +108,7 @@ export const App: React.FC<AppProps> = props => {
             <div className="app-content" style={{ position: 'relative', zIndex: 1 }}>
                 <AppContext.Provider value={appContext}>
                     {loaded && (
-                        <div className="app-menu-toolbar">
+                        <div className="app-menu-toolbar" role="toolbar" aria-label="Playlist actions">
                             <button
                                 is="emby-button"
                                 type="button"
