@@ -61,7 +61,13 @@ export const demoAppPlaylists: AppPlaylist[] = [
         sortJob: defaultSortJob,
         monitorMode: false,
         uiSections: defaultUISections,
-        notes: ''
+        notes: '',
+        groupOptions: {
+            nextUpPerSeries: false,
+            skipSpecialsInNextUp: true,
+            groupBy: 'None',
+            maxItemsPerGroup: 0
+        }
     },
 ];
 
@@ -86,7 +92,13 @@ export const demoAppPlaylistView: PlaylistInfo = {
     sortJob: defaultSortJob,
     monitorMode: false,
     uiSections: defaultUISections,
-    notes: ''
+    notes: '',
+    groupOptions: {
+        nextUpPerSeries: false,
+        skipSpecialsInNextUp: true,
+        groupBy: 'None',
+        maxItemsPerGroup: 0
+    }
 }
 
 export const demoLimitOrdersBy = ['Album', 'Artist'];
@@ -97,7 +109,8 @@ export const demoAppData: AppData = {
     rulesCriteriaDefinitions: demoRulesCritDefinitions,
     limitOrdersBy: demoLimitOrdersBy,
     sources: [],
-    users: []
+    users: [],
+    isAdmin: false
 };
 
 export const demoServerResponse: ServerResponse<string> = {

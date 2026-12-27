@@ -8,6 +8,8 @@ import Dropzone from 'react-dropzone';
 import './Import.css';
 import { BeatLoader } from 'react-spinners';
 
+const maxImportFileSizeBytes = 12 * 1024 * 1024;
+
 export type ImportProps = {
     onClose(): void;
     onConfirm(response: ServerResponse<string>): void;
@@ -68,15 +70,19 @@ export const Import: React.FC<ImportProps> = props => {
                     <Dropzone
                         onDrop={(accepted, rejected) => {
                             if (rejected.length != 0) {
-                                showError({ label: 'Upload failed', content: 'Only a single zip file not bigger than 1mb is allowed', modal: true, timeout: 3000 })
+                                showError({ label: 'Upload failed', content: 'Select a single .zip archive no larger than 12 MiB.', modal: true, timeout: 3000 })
                             }
                             else {
                                 setFileUploads(Object.values(accepted))
                             }
                         }}
-                        maxSize={1048576}
+                        maxSize={maxImportFileSizeBytes}
                         maxFiles={1}
-                        accept={{ 'application/zip': [] }}
+                        accept={{
+                            'application/zip': ['.zip'],
+                            'application/x-zip-compressed': ['.zip'],
+                            'application/octet-stream': ['.zip'],
+                        }}
                     >
                         {({ getRootProps, getInputProps }) => (
                             <div className='import-drop-zone'>

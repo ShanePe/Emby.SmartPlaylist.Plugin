@@ -19,6 +19,9 @@ import { Export } from './Export';
 import { Inline } from '~/common/components/Inline';
 import { Import } from './Import';
 import { ToastContainer } from 'react-toastify';
+import { Playlist } from '~/app/types/playlist';
+import { DistributePlaylistModal } from '~/app/components/DistributePlaylistModal';
+import { StarterTemplatesModal } from '~/app/components/StarterTemplatesModal';
 
 export type AppProps = {
     appId: string;
@@ -27,7 +30,8 @@ export type AppProps = {
 enum UIFlags {
     None,
     Export,
-    Import
+    Import,
+    Templates
 }
 
 utils_configure();
@@ -76,6 +80,7 @@ export const App: React.FC<AppProps> = props => {
 
     const [uiFlag, setUIFlag] = React.useState(UIFlags.None);
     const [actionsMenuOpen, setActionsMenuOpen] = React.useState(false);
+    const [distributePlaylist, setDistributePlaylist] = React.useState<Playlist | null>(null);
 
     const doUIFlagResponse = (func, error: string) => {
         try {
@@ -170,6 +175,18 @@ export const App: React.FC<AppProps> = props => {
                                     >
                                         <i className="md-icon button-icon button-icon-left" aria-hidden="true">arrow_circle_up</i>
                                     </button>
+                                    <button
+                                        type="button"
+                                        className="app-menu-action app-menu-action-secondary"
+                                        title="Starter templates"
+                                        aria-label="Starter templates"
+                                        onClick={() => {
+                                            setActionsMenuOpen(false);
+                                            setUIFlag(UIFlags.Templates);
+                                        }}
+                                    >
+                                        <i className="md-icon button-icon button-icon-left" aria-hidden="true">auto_awesome</i>
+                                    </button>
                                 </div>
                                 <button
                                     type="button"
@@ -208,8 +225,21 @@ export const App: React.FC<AppProps> = props => {
                     )}
 
                     <div className="verticalSection verticalSection-extrabottompadding app-container">
-                        <PlaylistList />
+                        <PlaylistList onDistribute={setDistributePlaylist} />
                     </div>
+
+                    {distributePlaylist && (
+                        <DistributePlaylistModal
+                            playlist={distributePlaylist}
+                            users={appContext.getAppData().users}
+                            onClose={() => setDistributePlaylist(null)}
+                            onComplete={() => {
+                                setDistributePlaylist(null);
+                                reset();
+                                loadPlaylists();
+                            }}
+                        />
+                    )}
 
                     {editedPlaylist && (
                         <Modal
@@ -300,6 +330,15 @@ export const App: React.FC<AppProps> = props => {
                                     throw Error(response.error);
 
                             }, 'Error importing')}
+                        />
+                    )}
+                    {uiFlag === UIFlags.Templates && (
+                        <StarterTemplatesModal
+                            onClose={() => setUIFlag(UIFlags.None)}
+                            onSelect={playlist => {
+                                setUIFlag(UIFlags.None);
+                                appContext.addNewPlaylist(playlist);
+                            }}
                         />
                     )}
                 </AppContext.Provider>

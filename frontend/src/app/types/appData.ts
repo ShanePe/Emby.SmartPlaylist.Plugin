@@ -21,7 +21,8 @@ export type AppData = {
     rulesCriteriaDefinitions: RuleCriteriaDefinition[];
     limitOrdersBy: string[];
     sources: Source[],
-    users: User[]
+    users: User[],
+    isAdmin: boolean
 } & AppPlaylists;
 
 export type AppPlaylists = {

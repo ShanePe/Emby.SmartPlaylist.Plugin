@@ -10,7 +10,7 @@ import { showError, showInfo } from '~/common/helpers/utils';
 
 
 export type AppActions = {
-    addNewPlaylist(): void;
+    addNewPlaylist(playlist?: Playlist): void;
     editPlaylist(plalist: Playlist): void;
     duplicatePlaylist(plalist: Playlist): void;
     editSortJob(plalist: Playlist): void;
@@ -43,10 +43,10 @@ export const createAppActions = (
     state: AppState,
 ): AppActions => {
     return {
-        addNewPlaylist: () => {
+        addNewPlaylist: (playlist?: Playlist) => {
             dispatcher({
                 type: 'app:addNewPlaylist',
-                playlist: createPlaylist(),
+                playlist: playlist || createPlaylist(),
             });
         },
         editPlaylist: (playlist: Playlist) => {

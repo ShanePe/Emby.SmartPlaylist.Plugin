@@ -10,12 +10,14 @@ namespace SmartPlaylist.Contracts
         {
             Setup = true,
             Sort = true,
+            Grouping = false,
             Rules = true,
             Notes = false
         };
 
         public bool Setup { get; set; }
         public bool Sort { get; set; }
+        public bool Grouping { get; set; }
         public bool Rules { get; set; }
         public bool Notes { get; set; }
     }

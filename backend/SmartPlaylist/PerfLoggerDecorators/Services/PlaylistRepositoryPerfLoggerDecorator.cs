@@ -19,6 +19,11 @@ namespace SmartPlaylist.PerfLoggerDecorators.Services
             _decorated = decorated;
         }
 
+        internal override User GetUser(Guid userId)
+        {
+            return _decorated.GetUser(userId);
+        }
+
 
         public override UserFolder FindCollection(Domain.SmartPlaylist smartPlaylist)
         {
@@ -92,11 +97,27 @@ namespace SmartPlaylist.PerfLoggerDecorators.Services
             }
         }
 
+        public override BaseItem[] GetAllPlaylists(User user)
+        {
+            using (PerfLogger.Create("GetAllForUser", () => new { userId = user == null ? (Guid?)null : user.Id }))
+            {
+                return _decorated.GetAllPlaylists(user);
+            }
+        }
+
         public override BaseItem[] GetAllCollections()
         {
             using (PerfLogger.Create("GetAll", () => new { }))
             {
                 return _decorated.GetAllCollections();
+            }
+        }
+
+        public override BaseItem[] GetAllCollections(User user)
+        {
+            using (PerfLogger.Create("GetAllForUser", () => new { userId = user == null ? (Guid?)null : user.Id }))
+            {
+                return _decorated.GetAllCollections(user);
             }
         }
 

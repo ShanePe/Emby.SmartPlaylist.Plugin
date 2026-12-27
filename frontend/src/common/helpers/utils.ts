@@ -47,11 +47,16 @@ export function openUrl(baseUrl: string, newWindow: boolean) {
         window.location.href = url;
 }
 
-export const toBase64 = file => new Promise((resolve, reject) => {
+export const toBase64 = (file: File): Promise<string> => new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = error => reject(error);
+    reader.onload = () => {
+        if (typeof reader.result === 'string')
+            resolve(reader.result);
+        else
+            reject(new Error('Failed to encode file as a data URL.'));
+    };
+    reader.onerror = () => reject(reader.error || new Error('Failed to read file.'));
 });
 
 export const loadLog = (id) => {

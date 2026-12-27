@@ -50,6 +50,13 @@ export const createPlaylist = (): Playlist => {
         sortJob: defaultSortJob,
         monitorMode: false,
         uiSections: defaultUISections,
-        notes: ''
+        notes: '',
+        groupOptions: {
+            nextUpPerSeries: false,
+            skipSpecialsInNextUp: true,
+            groupBy: 'None',
+            maxItemsPerGroup: 0
+        },
+        templateId: ''
     };
 };

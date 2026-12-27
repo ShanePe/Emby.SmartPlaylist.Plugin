@@ -9,11 +9,13 @@ export type PlaylistRulesTree<T> = {
 
 export type PlaylistBasicData = {
     id: string;
+    userId?: string;
     name: string;
     limit: PlaylistLimit;
     updateType: UpdateType;
     smartType: SmartType;
     internalId?: number;
+    imageId?: string;
     collectionMode: CollectionMode;
     priorNames: [];
     enabled: boolean;
@@ -24,6 +26,15 @@ export type PlaylistBasicData = {
     monitorMode: boolean | undefined,
     uiSections: UISections | undefined,
     notes: string | undefined
+    groupOptions: SmartPlaylistGroupOptions;
+    templateId?: string;
+};
+
+export type SmartPlaylistGroupOptions = {
+    nextUpPerSeries: boolean;
+    skipSpecialsInNextUp: boolean;
+    groupBy: string;
+    maxItemsPerGroup: number;
 };
 
 export type PlaylistLimit = {
@@ -54,6 +65,7 @@ export type SortJob = {
 export type UISections = {
     setup: boolean,
     sort: boolean,
+    grouping: boolean,
     rules: boolean,
     notes: boolean
 }

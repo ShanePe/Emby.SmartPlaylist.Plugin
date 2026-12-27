@@ -63,4 +63,12 @@ namespace SmartPlaylist.Api
     [Route("/smartplaylist/explain_rules", "POST", Summary = "")]
     public class ExplainPlaylistRules : SmartPlaylistDto, IReturn<ResponseDto<HierarchyStringDto>>
     { }
+
+    [Route("/smartplaylist/preview", "POST", Summary = "")]
+    public class PreviewSmartPlaylist : SmartPlaylistDto, IReturn<ResponseDto<SmartPlaylistPreviewDto>>
+    { }
+
+    [Route("/smartplaylist/distribute", "POST", Summary = "")]
+    public class DistributeSmartPlaylist : DistributePlaylistRequest, IReturn<ResponseDto<DistributePlaylistResultDto>>
+    { }
 }

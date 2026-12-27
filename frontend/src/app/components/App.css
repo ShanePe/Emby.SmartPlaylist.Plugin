@@ -18,7 +18,8 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.25rem;
-    border: 1px solid var(--line-background);
+    box-sizing: border-box;
+    border: 1px solid transparent;
     border-radius: 999px;
     background-color: var(--theme-background);
 }
@@ -145,6 +146,10 @@
     font: inherit;
     box-shadow: none;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.playlist-action-toggle .md-icon {
+    line-height: 1;
 }
 
 .playlist-action-menu.is-open .playlist-action-toggle {

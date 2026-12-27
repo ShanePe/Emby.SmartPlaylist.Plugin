@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
     CriteriaValue,
+    AnnualDateRangeValue,
     DateRangeValue,
     DateValue,
     LastPeriodValue,
@@ -23,6 +24,7 @@ import { NumberRangeValueInput } from '~/app/components/RuleEditor/ValueInputs/N
 import { ListValueRangeInput } from '~/app/components/RuleEditor/ValueInputs/ListValueRange';
 import { ListMapValueInput } from '~/app/components/RuleEditor/ValueInputs/ListMapValue';
 import { RegexValueInput } from './ValueInputs/Regex';
+import { AnnualDateRange } from './ValueInputs/AnnualDateRange';
 
 type ValueInputProps = {
     type: OperatorType;
@@ -59,6 +61,13 @@ export const ValueInput: React.FC<ValueInputProps> = props => {
                 return (
                     <DateRange
                         value={value as DateRangeValue}
+                        onChange={newVal => onChange(newVal)}
+                    />
+                );
+            case 'annualDateRange':
+                return (
+                    <AnnualDateRange
+                        value={value as AnnualDateRangeValue}
                         onChange={newVal => onChange(newVal)}
                     />
                 );

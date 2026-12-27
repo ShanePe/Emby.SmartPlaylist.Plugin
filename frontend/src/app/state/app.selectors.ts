@@ -107,7 +107,7 @@ export const getAppSortJobPlaylist = (state: AppState): AppPlaylist => {
     return getAppPlaylistForPlaylist(state.sortJobPlaylist);
 }
 
-export const getAppPlaylistForPlaylist = (playlist: Playlist): AppPlaylist => {
+export const getAppPlaylistForPlaylist = (playlist: Playlist | PlaylistInfo): AppPlaylist => {
     return {
         ...playlist,
         rulesTree: getOrderedNodeIds(playlist.rulesTree.rootIds, playlist.rulesTree).map(

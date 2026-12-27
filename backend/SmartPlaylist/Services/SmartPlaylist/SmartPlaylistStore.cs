@@ -81,6 +81,7 @@ namespace SmartPlaylist.Services.SmartPlaylist
                     reader.Close();
                     if (res == null)
                         throw new ArgumentNullException();
+                    AssignOwnerFromUserFolder(res, filePath);
                     return res;
                 }
             }
@@ -90,6 +91,13 @@ namespace SmartPlaylist.Services.SmartPlaylist
                 Logger.Instance?.LogError(new Exception($"Failed to load playlist {filePath}: Error: {ex.Message}"));
                 return null;
             }
+        }
+
+        internal static void AssignOwnerFromUserFolder(SmartPlaylistDto playlist, string filePath)
+        {
+            var userFolder = Path.GetFileName(Path.GetDirectoryName(filePath));
+            if (Guid.TryParse(userFolder, out var userId))
+                playlist.UserId = userId;
         }
 
         private void MoveToFailed(string filePath)

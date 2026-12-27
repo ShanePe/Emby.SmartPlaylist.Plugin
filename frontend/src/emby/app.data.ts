@@ -21,7 +21,7 @@ type ApiClient = {
     ajax<T = any>(request: any): Promise<T>;
 };
 
-export const version = "3.0.22.41030-ui20";
+export const version = "3.0.22.41030-ui24";
 
 declare global {
     // tslint:disable-next-line:interface-name
@@ -224,13 +224,17 @@ export const distributeSmartPlaylist = async (
 };
 
 export const importFile = async (props: Upload): Promise<ServerResponse<string>> => {
+    const fileDataUrl = await toBase64(props.uploadFile);
+    const base64SeparatorIndex = fileDataUrl.indexOf(',');
+    if (base64SeparatorIndex < 0)
+        throw new Error('Failed to encode the ZIP file.');
 
     const payload = {
         "type": props.type,
-        "uploadFile": await toBase64(props.uploadFile)
+        "uploadFile": `data:application/zip;base64,${fileDataUrl.slice(base64SeparatorIndex + 1)}`
     }
 
-    let response = await window.ApiClient.ajax(
+    const responseText = await window.ApiClient.ajax<string>(
         {
             url: `../smartplaylist/import?v=${version}`,
             type: 'POST',
@@ -240,11 +244,12 @@ export const importFile = async (props: Upload): Promise<ServerResponse<string>>
             },
             data: JSON.stringify(payload),
             contentType: 'application/json',
-            dataType: 'json',
+            dataType: 'text',
         }
     );
 
-    return new Promise<ServerResponse<string>>(res => {
-        res(convertResponse<ServerResponse<string>>(response));
-    });
+    if (!responseText.trim())
+        return { success: true, response: 'Import completed; the server returned no summary.' };
+
+    return convertResponse<ServerResponse<string>>(JSON.parse(responseText));
 }

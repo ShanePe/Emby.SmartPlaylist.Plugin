@@ -29,7 +29,8 @@ export type AppState = {
     confirmation?: ConfirmationProps,
     sources: Source[],
     sortJobPlaylist?: Playlist,
-    users: User[]
+    users: User[],
+    isAdmin: boolean
 
 };
 
@@ -46,6 +47,7 @@ export const initAppState: AppState = {
     viewPlaylist: undefined,
     sources: [],
     users: [],
+    isAdmin: false,
     sortJobPlaylist: undefined
 };
 
@@ -68,6 +70,12 @@ export const appReducer: React.Reducer<AppState, AppAction | PlaylistAction> = (
             const playlists = action.settings.playlists.map(x => ({
                 limit: defaultPlaylistLimit,
                 ...x,
+                groupOptions: x.groupOptions || {
+                    nextUpPerSeries: false,
+                    skipSpecialsInNextUp: true,
+                    groupBy: 'None',
+                    maxItemsPerGroup: 0
+                },
                 rulesTree: createTreeViewData(x.rulesTree),
             }));
 

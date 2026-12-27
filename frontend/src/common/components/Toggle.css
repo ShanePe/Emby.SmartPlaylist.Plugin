@@ -37,6 +37,18 @@
 .toggle-inner:before {
     content: 'On';
     padding-left: 10px;
+    background-color: hsl(
+        var(--theme-primary-color-hue, 120),
+        var(--theme-primary-color-saturation, 40%),
+        var(--theme-primary-color-lightness, 50%)
+    ) !important;
+}
+.toggle-checkbox:checked + .toggle-label .toggle-inner:before {
+    background-color: hsl(
+        var(--theme-primary-color-hue, 120),
+        var(--theme-primary-color-saturation, 40%),
+        var(--theme-primary-color-lightness, 50%)
+    ) !important;
 }
 .toggle-inner:after {
     content: 'Off';

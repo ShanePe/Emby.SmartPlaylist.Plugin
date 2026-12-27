@@ -25,7 +25,8 @@ export type CriteriaValue =
     | NumberRangeValue
     | ListValueRange
     | EmptyValue
-    | RegexValue;
+    | RegexValue
+    | AnnualDateRangeValue;
 
 export type RuleCriteriaValue = {
     name: string;
@@ -61,7 +62,8 @@ export type OperatorType =
     | 'listValueRange'
     | 'bool'
     | 'empty'
-    | 'regex';
+    | 'regex'
+    | 'annualDateRange';
 
 export type RuleCriteriaDefinitionType = {
     name: CriteriaType;
@@ -99,6 +101,14 @@ export type DateRangeValue = {
     kind: 'dateRange';
     from: Date;
     to: Date;
+};
+
+export type AnnualDateRangeValue = {
+    kind: 'annualDateRange';
+    fromMonth: number;
+    fromDay: number;
+    toMonth: number;
+    toDay: number;
 };
 
 export type NumberRangeValue = {

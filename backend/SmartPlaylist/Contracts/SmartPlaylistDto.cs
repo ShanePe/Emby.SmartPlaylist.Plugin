@@ -14,6 +14,8 @@ namespace SmartPlaylist.Contracts
             MonitorMode = false;
             UISections = UISectionsDto.Default;
             Notes = string.Empty;
+            GroupOptions = SmartPlaylistGroupOptionsDto.Default;
+            TemplateId = string.Empty;
         }
 
         public string Id { get; set; }
@@ -42,6 +44,8 @@ namespace SmartPlaylist.Contracts
         public bool MonitorMode { get; set; }
         public UISectionsDto UISections { get; set; }
         public string Notes { get; set; }
+        public SmartPlaylistGroupOptionsDto GroupOptions { get; set; }
+        public string TemplateId { get; set; }
 
     }
 }

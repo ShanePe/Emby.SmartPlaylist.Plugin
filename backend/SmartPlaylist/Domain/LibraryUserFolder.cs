@@ -17,7 +17,7 @@ namespace SmartPlaylist.Domain
 
         public override BaseItem[] GetItems()
         {
-            return _item.GetChildren(User).ToArray();
+            return _item.GetChildren(User)?.ToArray() ?? new BaseItem[0];
         }
 
         public void DynamicUpdate()

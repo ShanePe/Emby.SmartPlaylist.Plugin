@@ -3,7 +3,7 @@ import { Override, useOverrides } from '~/common/hooks/useOverrides';
 import { TreeNode, TreeNodeProps } from '~/common/components/TreeView/TreeNode';
 import { TreeNodeData, TreeViewData } from '~/common/components/TreeView/types/tree';
 import { Button } from '../Button';
-import { Icon } from '../Icon';
+import { Icon } from '~/emby/components/Icon';
 import { TreeViewMultiAdd } from './TreeViewMultiAdd';
 import { PlaylistContext } from '~/app/state/playlist/playlist.context';
 import { explainPlaylistRules } from '~/emby/app.data';
@@ -46,17 +46,31 @@ export const TreeView: React.FC<TreeViewProps> = props => {
         <>
             <div className='tree-button-container' >
                 <div className='tree-button-inner'>
-                    <Button onClick={_ => explainPlaylistRules(getAppPlaylistForPlaylist(playlistContext.getPlaylist()))
+                    <Button
+                        type="button"
+                        is="paper-icon-button-light"
+                        className="paper-icon-button-light icon-button-conditionalfocuscolor"
+                        aria-label="Explain playlist rules"
+                        onClick={_ => explainPlaylistRules(getAppPlaylistForPlaylist(playlistContext.getPlaylist()))
                         .then(res => {
                             if (res.success) {
                                 setExplainedText(res.response);
                             } else {
                                 showError({ label: "Error", content: res.error, modal: true, timeout: 3000 });
                             }
-                        })} title="Show a more human readable (hopefully) format of the rules.">
+                        })}
+                        title="Show a human-readable explanation of the rules."
+                    >
                         <Icon type="help" />
                     </Button>
-                    <Button onClick={_ => setShowMultiAdd(true)} title='Added multiple values to a field'>
+                    <Button
+                        type="button"
+                        is="paper-icon-button-light"
+                        className="paper-icon-button-light icon-button-conditionalfocuscolor"
+                        aria-label="Add multiple values to a rule"
+                        onClick={_ => setShowMultiAdd(true)}
+                        title="Add multiple values to a rule"
+                    >
                         <Icon type="library_add" />
                     </Button>
                 </div>

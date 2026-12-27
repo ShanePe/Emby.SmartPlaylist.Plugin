@@ -33,7 +33,7 @@ namespace SmartPlaylist.Services
 
         public IFolderRepository() { }
 
-        internal User GetUser(Guid userId)
+        internal virtual User GetUser(Guid userId)
         {
             return _userManager.GetUserById(userId);
         }
@@ -48,6 +48,14 @@ namespace SmartPlaylist.Services
         public abstract void Remove(Domain.SmartPlaylist smartPlaylist);
         public abstract BaseItem[] GetAllPlaylists();
         public abstract BaseItem[] GetAllCollections();
+        public virtual BaseItem[] GetAllPlaylists(User user)
+        {
+            return GetAllPlaylists();
+        }
+        public virtual BaseItem[] GetAllCollections(User user)
+        {
+            return GetAllCollections();
+        }
         public abstract long[] GetItemsIdsForFolderId(Guid folderId, User user);
         public abstract BaseItem[] GetItemsForFolderId(Guid folderId, User user);
         public abstract BaseItem[] GetItemsForFolderId(Domain.SmartPlaylist smartPlaylist, User user);
@@ -186,9 +194,27 @@ namespace SmartPlaylist.Services
             }).Items.ToArray();
         }
 
+        public override BaseItem[] GetAllPlaylists(User user)
+        {
+            return _libraryManager.GetItemsResult(new InternalItemsQuery(user)
+            {
+                IncludeItemTypes = new[] { typeof(Playlist).Name },
+                Recursive = true
+            }).Items.ToArray();
+        }
+
         public override BaseItem[] GetAllCollections()
         {
             return _libraryManager.GetItemsResult(new InternalItemsQuery
+            {
+                IncludeItemTypes = new[] { "collections", "Boxset" },
+                Recursive = true
+            }).Items.ToArray();
+        }
+
+        public override BaseItem[] GetAllCollections(User user)
+        {
+            return _libraryManager.GetItemsResult(new InternalItemsQuery(user)
             {
                 IncludeItemTypes = new[] { "collections", "Boxset" },
                 Recursive = true

@@ -47,6 +47,8 @@ namespace SmartPlaylist.Domain
             MonitorMode = dto.MonitorMode;
             UISections = new UISections(dto.UISections);
             Notes = dto.Notes;
+            GroupOptions = new SmartPlaylistGroupOptions(dto.GroupOptions);
+            TemplateId = dto.TemplateId ?? string.Empty;
         }
 
         public Guid Id { get; }
@@ -93,6 +95,8 @@ namespace SmartPlaylist.Domain
         public bool MonitorMode { get; }
         public UISections UISections { get; }
         public string Notes { get; }
+        public SmartPlaylistGroupOptions GroupOptions { get; }
+        public string TemplateId { get; }
         internal StringCollection LogEntries { get => _logEntries; }
 
         private bool CheckIfCanUpdatePlaylist()
@@ -119,26 +123,38 @@ namespace SmartPlaylist.Domain
         {
             if (SourceType.Equals("Media Items", StringComparison.OrdinalIgnoreCase))
             {
-                return userPlaylist.GetItems();
+                return userPlaylist.GetSourceItems();
             }
             return new BaseItem[] { };
         }
 
-        public BaseItem[] FilterPlaylistItems(UserFolder userPlaylist, IEnumerable<BaseItem> items)
+        public BaseItem[] FilterPlaylistItems(UserFolder userPlaylist, IEnumerable<BaseItem> items, bool includeExistingItems = true)
         {
-            var playlistItems = this.GetSourceItems(userPlaylist);
-            var newItems = FilterItems(playlistItems, items, userPlaylist.User).ToArray();
+            var playlistItems = includeExistingItems ? this.GetSourceItems(userPlaylist) : new BaseItem[0];
+            var expandedItems = UserFolder.ExpandFolders(items, userPlaylist.User);
+            var newItems = FilterItems(playlistItems, expandedItems, userPlaylist.User).ToArray();
             Log($"Dealing with {newItems.Length} after filter.");
-            if (newItems.Length == 0)
-                return newItems;
+            return ApplyPostFilterPipeline(userPlaylist, newItems);
+        }
+
+        internal BaseItem[] ApplyPostFilterPipeline(UserFolder userPlaylist, BaseItem[] newItems)
+        {
+            if (newItems == null || newItems.Length == 0)
+                return new BaseItem[0];
 
             Log("Removing missing episodes if any.");
             newItems = RemoveMissingEpisodes(newItems);
 
+            if (GroupOptions.NextUpPerSeries)
+            {
+                Log("Selecting next unwatched episode per series.");
+                newItems = GroupOptions.ApplyNextUpPerSeries(newItems, userPlaylist.User);
+            }
+
             if (SmartType == SmartType.Collection && CollectionMode != CollectionMode.Item)
             {
                 Log($"Rolling up collection to {CollectionMode}");
-                newItems = RollUpTo(newItems);
+                newItems = RollUpTo(newItems, CollectionMode.GetAttributeOfType<EpimodeAttribute>());
             }
 
             if (IsShuffleUpdateType && !NewItemOrder.HasSort && !Limit.HasLimit)
@@ -151,12 +167,21 @@ namespace SmartPlaylist.Domain
             {
                 Log($"Sorting items by: {NewItemOrder.OrderBy.Name}");
                 newItems = OrderNewItems(newItems);
+                if (GroupOptions.HasPerGroupCap)
+                    newItems = GroupOptions.ApplyPerGroupCap(newItems);
             }
             else if (Limit.HasLimit)
             {
                 Log($"Limiting items to {Limit.MaxItems} based on {Limit.OrderBy.Name}:{Limit.OrderBy.Direction}:Shuffled - {Limit.OrderBy.IsShuffle}.");
-                newItems = OrderLimitItems(newItems).Take(Limit.MaxItems).ToArray();
+                newItems = OrderLimitItems(newItems);
+                if (GroupOptions.HasPerGroupCap)
+                    newItems = GroupOptions.ApplyPerGroupCap(newItems, Limit.MaxItems);
+                else
+                    newItems = newItems.Take(Limit.MaxItems).ToArray();
             }
+            else if (GroupOptions.HasPerGroupCap)
+                newItems = GroupOptions.ApplyPerGroupCap(newItems);
+
             return newItems;
         }
 
@@ -165,15 +190,34 @@ namespace SmartPlaylist.Domain
             return items.Where(x => !(x is Episode episode && episode.IsMissingEpisode)).ToArray();
         }
 
-        private BaseItem[] RollUpTo(BaseItem[] items)
+        private static BaseItem[] RollUpTo(BaseItem[] items, EpimodeAttribute rollTo)
         {
-            EpimodeAttribute rollTo = CollectionMode.GetAttributeOfType<EpimodeAttribute>();
-            return items.Select(x => (x is Episode) ? RollUpToItemType(x, rollTo.MediaType) : x).Distinct().ToArray();
+            if (items == null)
+                return new BaseItem[0];
+            if (rollTo?.MediaType == null)
+                return items.Where(item => item != null).Distinct(new BaseItemEqualByInternalId()).ToArray();
+            return items
+                .Where(item => item != null)
+                .Select(item => item is Episode ? RollUpToItemType(item, rollTo.MediaType) : item)
+                .Where(item => item != null)
+                .Distinct(new BaseItemEqualByInternalId())
+                .ToArray();
         }
 
-        private BaseItem RollUpToItemType(BaseItem item, Type rollType)
+        private static BaseItem RollUpToItemType(BaseItem item, Type rollType)
         {
-            return item.GetType().IsAssignableFrom(rollType) ? item : RollUpToItemType(item.Parent, rollType);
+            var visited = new HashSet<Guid>();
+            var current = item;
+            var depth = 0;
+            while (current != null && depth++ < 16)
+            {
+                if (rollType.IsAssignableFrom(current.GetType()))
+                    return current;
+                if (current.Id != Guid.Empty && !visited.Add(current.Id))
+                    return null;
+                current = current.Parent;
+            }
+            return null;
         }
 
         private BaseItem[] OrderLimitItems(BaseItem[] playlistItems)
@@ -267,7 +311,9 @@ namespace SmartPlaylist.Domain
                 SortJob = SortJob.ToDto(),
                 MonitorMode = _dto.MonitorMode,
                 UISections = _dto.UISections,
-                Notes = _dto.Notes
+                Notes = _dto.Notes,
+                GroupOptions = GroupOptions.ToDto(),
+                TemplateId = TemplateId
             };
         }
     }

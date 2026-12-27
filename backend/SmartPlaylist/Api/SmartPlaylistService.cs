@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Net;
@@ -9,6 +10,8 @@ using SmartPlaylist.Services.SmartPlaylist;
 using SmartPlaylist.Services;
 using SmartPlaylist.Adapters;
 using SmartPlaylist.Contracts;
+using SmartPlaylist.Domain.CriteriaDefinition;
+using SmartPlaylist.Domain.CriteriaDefinition.CriteriaDefinitions;
 
 namespace SmartPlaylist.Api
 {
@@ -20,6 +23,8 @@ namespace SmartPlaylist.Api
         private readonly ISmartPlaylistStore _smartPlaylistStore;
         private readonly SmartPlaylistValidator _smartPlaylistValidator;
         private readonly IFolderRepository _folderRepository;
+        private readonly SmartPlaylistPreviewService _previewService;
+        private readonly SmartPlaylistDistributeService _distributeService;
 
         public SmartPlaylistService(ISessionContext sessionContext)
         {
@@ -29,6 +34,17 @@ namespace SmartPlaylist.Api
             _smartPlaylistStore = Plugin.Instance.SmartPlaylistStore;
             _smartPlaylistValidator = Plugin.Instance.SmartPlaylistValidator;
             _folderRepository = Plugin.Instance.FolderRepository;
+            _previewService = new SmartPlaylistPreviewService(
+                Plugin.Instance.FolderRepository,
+                Plugin.Instance.SmartPlaylistStore,
+                Plugin.Instance.SmartPlaylistValidator,
+                Plugin.Instance.UserItemsProvider);
+            _distributeService = new SmartPlaylistDistributeService(
+                Plugin.Instance.FolderRepository,
+                Plugin.Instance.SmartPlaylistStore,
+                Plugin.Instance.SmartPlaylistValidator,
+                Plugin.Instance.UserManager,
+                Plugin.Instance.MessageBus);
         }
 
         public IRequest Request { get; set; }
@@ -192,8 +208,78 @@ namespace SmartPlaylist.Api
 
             return new AppDataResponse
             {
-                Playlists = playlists
+                Playlists = playlists,
+                Sources = user == null ? SourceDto.All : SourceDto.GetForUser(user),
+                Users = user == null || user.Policy?.IsAdministrator == true
+                    ? UserDto.All
+                    : new[] { new UserDto { Id = user.Id.ToString(), Name = user.Name } },
+                IsAdmin = user == null || user.Policy?.IsAdministrator == true,
+                RulesCriteriaDefinitions = DefinedCriteriaDefinitions.All
+                    .Select(definition => definition is LibraryCriteriaDefinition
+                        ? new LibraryCriteriaDefinition(user)
+                        : definition)
+                    .ToArray()
             };
+        }
+
+        public async Task<ResponseDto<SmartPlaylistPreviewDto>> Post(PreviewSmartPlaylist request)
+        {
+            try
+            {
+                if (request == null)
+                    return ResponseDto<SmartPlaylistPreviewDto>.CreateError("Invalid playlist payload.");
+
+                var user = GetUser();
+                var targetUser = user;
+                if (user == null)
+                {
+                    if (request.UserId == Guid.Empty)
+                        throw new SecurityException("A playlist owner is required.");
+                    targetUser = Plugin.Instance.UserManager.GetUserById(request.UserId);
+                }
+
+                if (targetUser == null)
+                    throw new SecurityException("The requested user does not exist.");
+
+                var preview = await _previewService.PreviewAsync(request, targetUser).ConfigureAwait(false);
+                return ResponseDto<SmartPlaylistPreviewDto>.CreateSuccess(preview);
+            }
+            catch (SecurityException)
+            {
+                throw;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Instance.Logger.Error($"Error previewing smart playlist: {ex.Message}", request);
+                return ResponseDto<SmartPlaylistPreviewDto>.CreateError(ex.Message);
+            }
+        }
+
+        public async Task<ResponseDto<DistributePlaylistResultDto>> Post(DistributeSmartPlaylist request)
+        {
+            try
+            {
+                var user = GetUser();
+                var result = await _distributeService.DistributeAsync(request, user).ConfigureAwait(false);
+                return ResponseDto<DistributePlaylistResultDto>.CreateSuccess(result);
+            }
+            catch (SecurityException)
+            {
+                throw;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Instance.Logger.Error($"Error distributing smart playlist: {ex.Message}", request);
+                return ResponseDto<DistributePlaylistResultDto>.CreateError(ex.Message);
+            }
         }
 
         private User GetUser()

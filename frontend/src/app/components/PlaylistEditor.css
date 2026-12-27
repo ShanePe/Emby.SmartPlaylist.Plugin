@@ -11,6 +11,60 @@
     display: none;
 }
 
+.playlist-editor-section-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.playlist-editor-section-help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75em;
+    height: 1.75em;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: help;
+}
+
+.playlist-editor-section-help:hover,
+.playlist-editor-section-help:focus-visible {
+    background: rgba(127, 127, 127, 0.16);
+    color: hsl(
+        var(--theme-primary-color-hue),
+        var(--theme-primary-color-saturation),
+        var(--theme-primary-color-lightness)
+    );
+}
+
+.playlist-editor-grouping-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    align-items: center;
+    gap: 1em 1.25em;
+}
+
+.playlist-editor-grouping-grid .inputContainer,
+.playlist-editor-grouping-grid .selectContainer {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.playlist-editor-grouping-grid input,
+.playlist-editor-grouping-grid select {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.playlist-editor-grouping-grid .label-right-container {
+    min-height: 2.5em;
+}
+
 .smart-playlist-preview {
     margin: 1em 0;
     padding: 1em;

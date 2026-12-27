@@ -175,10 +175,19 @@ public class EmbyPageAssetTests
     {
         var plugin = (Plugin)RuntimeHelpers.GetUninitializedObject(typeof(Plugin));
         var currentHtml = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui8.html";
-        var currentScript = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui20.js";
-        var currentStylesheet = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui20.css";
+        var currentScript = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui24.js";
+        var currentStylesheet = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.0.22.41030-ui24.css";
         var pages = plugin.GetPages();
 
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui23.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui23.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.0.22.41030-ui23.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
         Assert.Contains(pages, page =>
             page.Name == "smartplaylist.3.0.22.41030-ui20.html"
             && page.EmbeddedResourcePath == currentHtml);

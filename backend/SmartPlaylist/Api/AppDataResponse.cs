@@ -8,12 +8,13 @@ namespace SmartPlaylist.Api
     {
         public SmartPlaylistDto[] Playlists { get; set; }
 
-        public CriteriaDefinition[] RulesCriteriaDefinitions => DefinedCriteriaDefinitions.All;
+        public CriteriaDefinition[] RulesCriteriaDefinitions { get; set; } = DefinedCriteriaDefinitions.All;
 
         public string[] LimitOrdersBy => DefinedOrders.AllNames;
 
-        public SourceDto[] Sources => SourceDto.All;
+        public SourceDto[] Sources { get; set; } = new SourceDto[0];
 
-        public UserDto[] Users => UserDto.All;
+        public UserDto[] Users { get; set; } = new UserDto[0];
+        public bool IsAdmin { get; set; }
     }
 }
