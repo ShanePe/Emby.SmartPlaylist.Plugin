@@ -134,22 +134,10 @@ namespace SmartPlaylist.Api
                 request.LastUpdated = DateTime.Now;
                 _smartPlaylistStore.Save(request);
 
-                SmartPlaylistDto responsePlaylist = request;
-                var updateCommand = new UpdateSmartPlaylistCommand(playlistId, ExecutionModes.OnSave);
-                if (persistedPlaylist == null)
-                {
-                    await Plugin.Instance.SmartPlaylistCommandHandler.HandleAsync(updateCommand).ConfigureAwait(false);
-                    responsePlaylist = await _smartPlaylistStore.GetSmartPlaylistAsync(playlistId).ConfigureAwait(false)
-                        ?? request;
-                }
-                else
-                {
-                    _messageBus.Publish(updateCommand);
-                }
+                _messageBus.Publish(new UpdateSmartPlaylistCommand(playlistId, ExecutionModes.OnSave));
+                SetPlaylistImageId(request);
 
-                SetPlaylistImageId(responsePlaylist);
-
-                return ResponseDto<SmartPlaylistDto>.CreateSuccess(responsePlaylist);
+                return ResponseDto<SmartPlaylistDto>.CreateSuccess(request);
             }
             catch (SecurityException)
             {

@@ -3,6 +3,7 @@ import { getIconsForPlayList, Playlist } from '~/app/types/playlist';
 import { Toggle } from './Toggle';
 import { Menu } from '~/app/components/Menu';
 import { dismissToast, loadLog, showHoverToast } from '~/common/helpers/utils';
+import { version } from '~/emby/app.data';
 
 
 export type ListItemProps = {
@@ -19,15 +20,29 @@ export type ListItemProps = {
     BaseProps;
 
 export const ListItem: React.FC<ListItemProps> = props => {
-    const mainStyle = "listItem emby-button plist-row" + (props.playList.enabled ? "" : " plist-row-disabled");
+    const imageId = props.playList.imageId;
+    const mainStyle = "listItem emby-button plist-row plist-row-has-image"
+        + (props.playList.enabled ? "" : " plist-row-disabled");
     const sub = props.playList.sourceType + (props.playList.sourceType === "Media Items" ? "" : " (" + props.playList.source.name + ")");
 
     const notes = !props.playList.notes || props.playList.notes === '' ? '' : <div dangerouslySetInnerHTML={{ __html: props.playList.notes }} />
+    const imageUrl = imageId
+        ? window.ApiClient.getImageUrl(imageId, { type: 'Primary', maxWidth: 440, maxHeight: 320, quality: 65 })
+        : `../smartplaylist/watermark.png?v=${version}`;
+    const cardStyle: React.CSSProperties = {
+        backgroundImage: imageId
+            ? `linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)), url(${JSON.stringify(imageUrl)})`
+            : `url(${JSON.stringify(imageUrl)})`,
+        backgroundPosition: 'center',
+        backgroundSize: imageId ? 'cover' : 'contain',
+        backgroundRepeat: 'no-repeat'
+    };
 
     return (
         <div className={mainStyle} data-ripple="false"
             onMouseEnter={() => showHoverToast(notes)}
             onMouseLeave={() => dismissToast()}
+            style={cardStyle}
         >
             <div className="plist-icon-container">
                 <span title={props.playList.smartType + ' ' + props.playList.updateType} className="plist-icon md-icon listItemIcon-transparent">{getIconsForPlayList(props.playList)}</span>
