@@ -135,9 +135,8 @@ export const App: React.FC<AppProps> = props => {
                                     aria-hidden={!actionsMenuOpen}
                                 >
                                     <button
-                                        is="emby-button"
                                         type="button"
-                                        className="emby-button app-menu-action app-menu-action-primary"
+                                        className="app-menu-action app-menu-action-primary"
                                         title="Add Smart Playlist"
                                         aria-label="Add Smart Playlist"
                                         onClick={() => {
@@ -148,9 +147,8 @@ export const App: React.FC<AppProps> = props => {
                                         <i className="md-icon button-icon button-icon-left" aria-hidden="true">add</i>
                                     </button>
                                     <button
-                                        is="emby-button"
                                         type="button"
-                                        className="emby-button app-menu-action app-menu-action-secondary"
+                                        className="app-menu-action app-menu-action-secondary"
                                         title="Export Playlists"
                                         aria-label="Export Playlists"
                                         onClick={() => {
@@ -161,9 +159,8 @@ export const App: React.FC<AppProps> = props => {
                                         <i className="md-icon button-icon button-icon-left" aria-hidden="true">arrow_circle_down</i>
                                     </button>
                                     <button
-                                        is="emby-button"
                                         type="button"
-                                        className="emby-button app-menu-action app-menu-action-secondary"
+                                        className="app-menu-action app-menu-action-secondary"
                                         title="Import Playlists"
                                         aria-label="Import Playlists"
                                         onClick={() => {
@@ -175,9 +172,8 @@ export const App: React.FC<AppProps> = props => {
                                     </button>
                                 </div>
                                 <button
-                                    is="emby-button"
                                     type="button"
-                                    className="emby-button playlist-action-toggle"
+                                    className="playlist-action-toggle"
                                     title="Playlist actions"
                                     aria-label="Playlist actions"
                                     aria-expanded={actionsMenuOpen}
