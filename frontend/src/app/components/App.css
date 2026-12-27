@@ -10,20 +10,55 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.5rem;
     margin: 0 15px 14px;
+}
+
+.playlist-action-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.playlist-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(0.5rem);
+    visibility: hidden;
+    transition: max-width 0.2s ease, opacity 0.15s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.playlist-action-menu.is-open .playlist-action-buttons {
+    max-width: 11rem;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+    visibility: visible;
+    transition-delay: 0s;
 }
 
 .playlist-action-row .app-menu-action {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
     min-height: 42px;
-    padding: 0.55rem 0.9rem;
-    border-radius: 0.45rem;
+    padding: 0 !important;
+    border-radius: 50% !important;
     box-shadow: none;
     font-weight: 600;
     transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+
+.playlist-action-row .app-menu-action .button-icon {
+    margin: 0 !important;
 }
 
 .playlist-action-row .app-menu-action-primary {
@@ -72,6 +107,38 @@
         var(--theme-primary-color-lightness)
     );
     outline-offset: 2px;
+}
+
+.playlist-action-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0 !important;
+    border: 1px solid var(--line-background) !important;
+    border-radius: 50% !important;
+    background-color: var(--theme-background) !important;
+    color: var(--theme-text-color) !important;
+    box-shadow: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.playlist-action-menu.is-open .playlist-action-toggle {
+    border-color: hsl(
+        var(--theme-primary-color-hue),
+        var(--theme-primary-color-saturation),
+        var(--theme-primary-color-lightness)
+    ) !important;
+    background-color: hsla(
+        var(--theme-primary-color-hue),
+        var(--theme-primary-color-saturation),
+        var(--theme-primary-color-lightness),
+        0.1
+    ) !important;
 }
 
 @media (max-width: 600px) {

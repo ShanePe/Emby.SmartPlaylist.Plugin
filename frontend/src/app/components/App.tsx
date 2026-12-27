@@ -75,6 +75,7 @@ export const App: React.FC<AppProps> = props => {
     const sortJobPlaylist = getSortJobPlaylist();
 
     const [uiFlag, setUIFlag] = React.useState(UIFlags.None);
+    const [actionsMenuOpen, setActionsMenuOpen] = React.useState(false);
 
     const doUIFlagResponse = (func, error: string) => {
         try {
@@ -109,33 +110,83 @@ export const App: React.FC<AppProps> = props => {
                 <AppContext.Provider value={appContext}>
                     {loaded && (
                         <div className="playlist-action-row" role="toolbar" aria-label="Playlist actions">
-                            <button
-                                is="emby-button"
-                                type="button"
-                                className="raised emby-button app-menu-action app-menu-action-primary"
-                                onClick={() => addNewPlaylist()}
+                            <div
+                                className={`playlist-action-menu${actionsMenuOpen ? ' is-open' : ''}`}
+                                onPointerEnter={event => {
+                                    if (event.pointerType === 'mouse') {
+                                        setActionsMenuOpen(true);
+                                    }
+                                }}
+                                onPointerLeave={event => {
+                                    if (event.pointerType === 'mouse') {
+                                        setActionsMenuOpen(false);
+                                    }
+                                }}
+                                onFocus={() => setActionsMenuOpen(true)}
+                                onBlur={event => {
+                                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                                        setActionsMenuOpen(false);
+                                    }
+                                }}
                             >
-                                <i className="md-icon button-icon button-icon-left">add</i>
-                                <span>Add Smart Playlist</span>
-                            </button>
-                            <button
-                                is="emby-button"
-                                type="button"
-                                className="raised emby-button app-menu-action app-menu-action-secondary"
-                                onClick={() => setUIFlag(UIFlags.Export)}
-                            >
-                                <i className="md-icon button-icon button-icon-left">arrow_circle_down</i>
-                                <span>Export Playlists</span>
-                            </button>
-                            <button
-                                is="emby-button"
-                                type="button"
-                                className="raised emby-button app-menu-action app-menu-action-secondary"
-                                onClick={() => setUIFlag(UIFlags.Import)}
-                            >
-                                <i className="md-icon button-icon button-icon-left">arrow_circle_up</i>
-                                <span>Import Playlists</span>
-                            </button>
+                                <div
+                                    id="playlist-action-buttons"
+                                    className="playlist-action-buttons"
+                                    aria-hidden={!actionsMenuOpen}
+                                >
+                                    <button
+                                        is="emby-button"
+                                        type="button"
+                                        className="raised emby-button app-menu-action app-menu-action-primary"
+                                        title="Add Smart Playlist"
+                                        aria-label="Add Smart Playlist"
+                                        onClick={() => {
+                                            setActionsMenuOpen(false);
+                                            addNewPlaylist();
+                                        }}
+                                    >
+                                        <i className="md-icon button-icon button-icon-left" aria-hidden="true">add</i>
+                                    </button>
+                                    <button
+                                        is="emby-button"
+                                        type="button"
+                                        className="raised emby-button app-menu-action app-menu-action-secondary"
+                                        title="Export Playlists"
+                                        aria-label="Export Playlists"
+                                        onClick={() => {
+                                            setActionsMenuOpen(false);
+                                            setUIFlag(UIFlags.Export);
+                                        }}
+                                    >
+                                        <i className="md-icon button-icon button-icon-left" aria-hidden="true">arrow_circle_down</i>
+                                    </button>
+                                    <button
+                                        is="emby-button"
+                                        type="button"
+                                        className="raised emby-button app-menu-action app-menu-action-secondary"
+                                        title="Import Playlists"
+                                        aria-label="Import Playlists"
+                                        onClick={() => {
+                                            setActionsMenuOpen(false);
+                                            setUIFlag(UIFlags.Import);
+                                        }}
+                                    >
+                                        <i className="md-icon button-icon button-icon-left" aria-hidden="true">arrow_circle_up</i>
+                                    </button>
+                                </div>
+                                <button
+                                    is="emby-button"
+                                    type="button"
+                                    className="raised emby-button playlist-action-toggle"
+                                    title="Playlist actions"
+                                    aria-label="Playlist actions"
+                                    aria-expanded={actionsMenuOpen}
+                                    aria-controls="playlist-action-buttons"
+                                    onClick={() => setActionsMenuOpen(true)}
+                                >
+                                    <i className="md-icon" aria-hidden="true">menu</i>
+                                </button>
+                            </div>
                         </div>
                     )}
 
