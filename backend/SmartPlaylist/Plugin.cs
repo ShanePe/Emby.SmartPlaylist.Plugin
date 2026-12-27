@@ -27,9 +27,10 @@ namespace SmartPlaylist
 {
     public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
     {
-        internal const string LegacyPageName = "smartplaylist.3.0.9.41030.html";
-        private const string CurrentHtmlResourceName = "smartplaylist.3.0.9.41030.html";
-        private const string CurrentScriptName = "smartplaylist.3.0.9.41030.js";
+        private const string CurrentPageName = "smartplaylist.3.0.10.41030.html";
+        private const string CurrentHtmlResourceName = "smartplaylist.3.0.10.41030.html";
+        private const string CurrentStylesheetName = "smartplaylist.3.0.10.41030.css";
+        private const string CurrentScriptName = "smartplaylist.3.0.10.41030.js";
 
         public readonly ILogger Logger;
         private readonly ISessionManager _sessionManager;
@@ -115,7 +116,7 @@ namespace SmartPlaylist
             {
                 new PluginPageInfo
                 {
-                    Name = LegacyPageName,
+                    Name = CurrentPageName,
                     EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName,
                     DisplayName = "Smart Playlist",
                     EnableInMainMenu = true,
@@ -124,8 +125,28 @@ namespace SmartPlaylist
                 },
                 new PluginPageInfo
                 {
+                    Name = "smartplaylist.3.0.9.41030.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
                     Name = "smartplaylist.3.0.8.41030.html",
                     EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = CurrentStylesheetName,
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.9.41030.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.0.8.41030.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
                 },
                 new PluginPageInfo
                 {
