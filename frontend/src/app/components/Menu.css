@@ -24,14 +24,61 @@
     cursor: pointer;
     padding: 5px;
     height: 28px;
+    border: 0;
     border-bottom: calc(var(--line-size) * 1.8) solid var(--line-background);
     background-color: var(--theme-background);
     display: inline-flex;
     align-items: center;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    width: 100%;
 }
 .menu-item:last-child {
     border: none;
 }
 .menu-item:hover {
     color: var(--theme-accent-text-color);
+}
+
+.menu-dropdown {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.menu-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.menu-dropdown-trigger:hover,
+.menu-dropdown-trigger:focus-visible {
+    color: var(--theme-accent-text-color);
+}
+
+.menu-dropdown-icon {
+    transition: transform 0.15s ease-in-out;
+}
+
+.menu-dropdown.is-open .menu-dropdown-icon {
+    transform: rotate(180deg);
+}
+
+.menu-dropdown-content {
+    display: none;
+    margin-top: 0.25rem;
+    position: static;
+}
+
+.menu-dropdown-content.is-open {
+    display: flex;
 }

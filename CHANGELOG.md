@@ -3,6 +3,7 @@
   ## UI
   - Keep playlist dialogs above the Emby sidebar and move playlist actions into their own toolbar.
   - Embed and register the stylesheet so the toolbar and dialog layering rules are applied.
+  - Show playlist actions from a hover/focus dropdown in the heading above the playlist grid.
 
 ## Version 3.0.8.41030
   ## Security

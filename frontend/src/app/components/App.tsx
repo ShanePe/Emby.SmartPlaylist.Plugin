@@ -110,9 +110,10 @@ export const App: React.FC<AppProps> = props => {
                 <AppContext.Provider value={appContext}>
                     {loaded && (
                         <div className="app-menu-toolbar">
-                            <span className="app-menu-label">Playlist actions</span>
                             <Menu
-                                title="Playlist actions"
+                                inline
+                                triggerLabel="Playlist Actions"
+                                title="Playlist Actions"
                                 open={appContext.getPlaylists().length === 0}
                                 menuItems={[
                                     { label: 'Add Smart Playlist', icon: 'add', onClick: () => addNewPlaylist() },
