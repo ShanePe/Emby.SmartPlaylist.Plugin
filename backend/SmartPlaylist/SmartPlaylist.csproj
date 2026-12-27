@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Version>3.0.22.41030</Version>
-    <FileVersion>3.0.22.41030</FileVersion>
+    <Version>3.1.0.41030</Version>
+    <FileVersion>3.1.0.41030</FileVersion>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030-ui8.html" />
-    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030-ui24.css" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui8.html" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui24.css" />
     <EmbeddedResource Include="Configuration\thumb.png" />
     <EmbeddedResource Include="Configuration\watermark.png" />
-    <EmbeddedResource Include="Configuration\smartplaylist.3.0.22.41030-ui24.js" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui24.js" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

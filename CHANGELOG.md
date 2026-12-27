@@ -1,13 +1,20 @@
 # ChangeLog
 ## Unreleased
+
+## Version 3.1.0.41030
+  ## Features
+  - Add playlist previews, multi-user distribution, starter templates, and grouping options.\*
+  - Add annual date-range rules and media criteria for intro markers, primary images, subtitles, and audio/video properties.\*
+  - Improve playlist import/export and editing controls.
+
+  ## Bug
+  - Fix linked-playlist preview failures, primary-image matching, save defaults, and Emby item compatibility.
+
   ## UI
-  - Keep playlist dialogs above the Emby sidebar and move playlist actions into their own toolbar.
-  - Embed and register the stylesheet so the toolbar and dialog layering rules are applied.
-  - Present playlist actions in a rounded expandable icon menu.
-  - Make the expanded action buttons circular.
-  - Keep the rounded menu outline visible while collapsed.
-  - Remove the extra divider line beneath playlist cards.
-  - Add rounded corners to playlist cards.
+  - Refine playlist cards, toolbar actions, dialogs, and no-artwork presentation.
+
+  ## Credits
+  - Features marked with an asterisk are adapted from [EkkoG's Smart Playlist fork](https://github.com/EkkoG/Emby.SmartPlaylist.Plugin), including its [v2.7.0.0 feature release](https://github.com/EkkoG/Emby.SmartPlaylist.Plugin/commit/a7f8b019). Thanks to EkkoG for the upstream work.
 
 ## Version 3.0.8.41030
   ## Security

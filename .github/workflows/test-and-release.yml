@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - master
+    tags:
+      - 'v*'
 
 permissions:
   contents: write
@@ -18,11 +20,55 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Check out master
+      - name: Check out pushed commit
         uses: actions/checkout@v4
         with:
-          ref: master
           fetch-depth: 0
+
+      - name: Validate release tag and changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Unexpected release tag: $tag" >&2
+            exit 1
+          fi
+          release_version="${BASH_REMATCH[1]}"
+
+          project_version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' backend/SmartPlaylist/SmartPlaylist.csproj | head -n 1)"
+          file_version="$(sed -n 's/.*<FileVersion>\([^<]*\)<\/FileVersion>.*/\1/p' backend/SmartPlaylist/SmartPlaylist.csproj | head -n 1)"
+          if [[ "$project_version" != "$release_version" || "$file_version" != "$release_version" ]]; then
+            echo "Tag version $release_version does not match project version $project_version or file version $file_version." >&2
+            exit 1
+          fi
+
+          default_branch="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .default_branch)"
+          git fetch --no-tags origin "$default_branch"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "Release tag $tag does not point to a commit on $default_branch." >&2
+            exit 1
+          fi
+
+          if ! grep -Fxq "## Version $release_version" CHANGELOG.md; then
+            echo "CHANGELOG.md has no section for version $release_version." >&2
+            exit 1
+          fi
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          awk -v heading="## Version $release_version" '
+            $0 == heading { in_section = 1; next }
+            in_section && /^## / { exit }
+            in_section { print }
+            END { if (!in_section) exit 1 }
+          ' CHANGELOG.md > "$notes_file"
+          if ! grep -q '[^[:space:]]' "$notes_file"; then
+            echo "The changelog section for version $release_version is empty." >&2
+            exit 1
+          fi
+
+          echo "version=$release_version" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -36,91 +82,19 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Calculate release version
-        id: version
-        env:
-          EVENT_SHA: ${{ github.sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git fetch origin master --tags
-
-          latest_plugin_tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
-          latest_plugin_commit="$(git rev-list -n 1 "$latest_plugin_tag")"
-          if git merge-base --is-ancestor "$EVENT_SHA" "$latest_plugin_commit"; then
-            echo "This push is already included in release $latest_plugin_tag."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          emby_version="$(gh api repos/MediaBrowser/Emby.Releases/releases/latest --jq .tag_name)"
-          if [[ ! "$emby_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Unexpected latest stable Emby Server version: $emby_version" >&2
-            exit 1
-          fi
-          emby_suffix="${emby_version//./}"
-
-          current_version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' backend/SmartPlaylist/SmartPlaylist.csproj | head -n 1)"
-          if [[ ! "$current_version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-            echo "Unexpected plugin version in SmartPlaylist.csproj: $current_version" >&2
-            exit 1
-          fi
-          major="${BASH_REMATCH[1]}"
-          minor="${BASH_REMATCH[2]}"
-          patch="${BASH_REMATCH[3]}"
-
-          latest_plugin_version="${latest_plugin_tag#v}"
-          if [[ "$latest_plugin_version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
-            latest_major="${BASH_REMATCH[1]}"
-            latest_minor="${BASH_REMATCH[2]}"
-            latest_patch="${BASH_REMATCH[3]}"
-            if [[ "$latest_major.$latest_minor" == "$major.$minor" ]] && (( latest_patch >= patch )); then
-              patch=$((latest_patch + 1))
-            fi
-          fi
-
-          version="${major}.${minor}.${patch}.${emby_suffix}"
-          while git show-ref --verify --quiet "refs/tags/v${version}"; do
-            patch=$((patch + 1))
-            version="${major}.${minor}.${patch}.${emby_suffix}"
-          done
-
-          python3 scripts/update_version.py "$version"
-          if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A -- \
-              backend/SmartPlaylist/SmartPlaylist.csproj \
-              backend/SmartPlaylist/Plugin.cs \
-              backend/SmartPlaylist/Configuration \
-              frontend/src/emby/app.data.ts \
-              frontend/webpack.config.prod.js \
-              publish.sh
-            git commit \
-              -m "chore: update release version to ${version}" \
-              -m "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>"
-            git push origin HEAD:master
-          fi
-
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "skip=false" >> "$GITHUB_OUTPUT"
-
       - name: Install frontend dependencies
-        if: steps.version.outputs.skip != 'true'
         working-directory: frontend
         run: npm ci
 
       - name: Build frontend
-        if: steps.version.outputs.skip != 'true'
         working-directory: frontend
         run: npm run build
 
       - name: Run regression tests
-        if: steps.version.outputs.skip != 'true'
         run: dotnet test backend/SmartPlaylist.sln --configuration Release
 
       - name: Package plugin
-        if: steps.version.outputs.skip != 'true'
+        if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
           set -euo pipefail
@@ -132,10 +106,10 @@ jobs:
           zip -j "SmartPlaylist-${{ steps.version.outputs.version }}.zip" "$publish_dir/SmartPlaylist.dll"
 
       - name: Create GitHub release
-        if: steps.version.outputs.skip != 'true'
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          tag="v${{ steps.version.outputs.version }}"
-          gh release create "$tag" "SmartPlaylist-${{ steps.version.outputs.version }}.zip" \
+          gh release create "$GITHUB_REF_NAME" \
+            "SmartPlaylist-${{ steps.version.outputs.version }}.zip" \
             --title "Smart Playlist ${{ steps.version.outputs.version }}" \
-            --generate-notes \
-            --target "$(git rev-parse HEAD)"
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --target "$GITHUB_SHA"
