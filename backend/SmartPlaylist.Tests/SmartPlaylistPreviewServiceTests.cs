@@ -9,6 +9,7 @@ using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Playlists;
 using SmartPlaylist.Contracts;
 using SmartPlaylist.Domain;
+using SmartPlaylist.Domain.Values;
 using SmartPlaylist.PerfLoggerDecorators.Services;
 using SmartPlaylist.Services;
 using SmartPlaylist.Services.SmartPlaylist;
@@ -59,6 +60,62 @@ namespace SmartPlaylist.Tests
             Assert.Equal(1, result.MatchedBeforeGrouping);
             Assert.Equal(1, result.FinalCount);
             Assert.Equal(item.Id.ToString(), result.Items.Single().Id);
+        }
+
+        [Fact]
+        public async Task Preview_requests_image_metadata_when_primary_image_criterion_is_used()
+        {
+            var provider = new PreviewItemsProvider(new Movie
+            {
+                Id = Guid.NewGuid(),
+                InternalId = 10,
+                Name = "Candidate"
+            });
+            var service = new SmartPlaylistPreviewService(
+                new PreviewFolderRepository(),
+                null,
+                new SmartPlaylistValidator(),
+                provider);
+            var request = new SmartPlaylistDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = "Primary image preview",
+                RulesTree = new[]
+                {
+                    new RuleTreeNodeDto
+                    {
+                        Id = "root",
+                        IsRoot = true,
+                        Children = new[] { "primary-image" },
+                        Data = new RuleOrRuleGroupDto
+                        {
+                            Id = "root",
+                            Kind = "ruleGroup",
+                            MatchMode = "All"
+                        }
+                    },
+                    new RuleTreeNodeDto
+                    {
+                        Id = "primary-image",
+                        Children = new string[0],
+                        Data = new RuleOrRuleGroupDto
+                        {
+                            Id = "primary-image",
+                            Kind = "rule",
+                            Criteria = new RuleCriteriaValueDto
+                            {
+                                Name = "Has Primary Image",
+                                Value = BoolValue.Create(true),
+                                Operator = new OperatorDto { Name = "is true", Type = "bool" }
+                            }
+                        }
+                    }
+                }
+            };
+
+            await service.PreviewAsync(request, new User());
+
+            Assert.True(provider.IncludeImagesRequested);
         }
 
         [Fact]
@@ -150,13 +207,16 @@ namespace SmartPlaylist.Tests
         {
             private readonly BaseItem[] _items;
 
+            public bool IncludeImagesRequested { get; private set; }
+
             public PreviewItemsProvider(params BaseItem[] items)
             {
                 _items = items;
             }
 
-            public IEnumerable<BaseItem> GetItems(User user, string[] itemTypes)
+            public IEnumerable<BaseItem> GetItems(User user, string[] itemTypes, bool includeImages = false)
             {
+                IncludeImagesRequested = includeImages;
                 return _items;
             }
         }

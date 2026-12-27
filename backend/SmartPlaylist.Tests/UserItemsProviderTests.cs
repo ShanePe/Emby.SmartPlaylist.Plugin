@@ -13,5 +13,14 @@ public class UserItemsProviderTests
         var query = UserItemsProvider.GetItemsQuery(null!, itemTypes);
 
         Assert.Equal(itemTypes, query.IncludeItemTypes);
+        Assert.False(query.DtoOptions.EnableImages);
+    }
+
+    [Fact]
+    public void Query_includes_image_metadata_when_requested()
+    {
+        var query = UserItemsProvider.GetItemsQuery(null!, new[] { "Movie" }, includeImages: true);
+
+        Assert.True(query.DtoOptions.EnableImages);
     }
 }

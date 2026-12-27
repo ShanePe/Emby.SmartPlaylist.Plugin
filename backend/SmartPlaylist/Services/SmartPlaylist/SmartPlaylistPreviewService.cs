@@ -74,7 +74,7 @@ namespace SmartPlaylist.Services.SmartPlaylist
             HashSet<Guid> visited)
         {
             if (string.Equals(playlist.SourceType, MediaItemsSource, StringComparison.OrdinalIgnoreCase))
-                return _userItemsProvider.GetItems(user, Const.SupportedItemTypeNames).ToArray();
+                return _userItemsProvider.GetItems(user, Const.SupportedItemTypeNames, playlist.RequiresImageMetadata).ToArray();
 
             if (playlist.Source == null || !Guid.TryParse(playlist.Source.Id, out var sourceId))
                 throw new ArgumentException("The selected source is invalid.");

@@ -7,6 +7,7 @@ using MediaBrowser.Controller.Entities.TV;
 using SmartPlaylist.Adapters;
 using SmartPlaylist.Comparers;
 using SmartPlaylist.Contracts;
+using SmartPlaylist.Domain.CriteriaDefinition.CriteriaDefinitions;
 using SmartPlaylist.Domain.Rule;
 using SmartPlaylist.Extensions;
 namespace SmartPlaylist.Domain
@@ -55,6 +56,7 @@ namespace SmartPlaylist.Domain
         public string Name { get { return _name; } set { _name = value; } }
         public Guid UserId { get; }
         public RuleBase[] Rules { get; }
+        public bool RequiresImageMetadata => Rules.Any(UsesPrimaryImageRule);
         public SmartPlaylistLimit Limit { get; }
         public NewItemOrder NewItemOrder { get; }
         public UpdateType UpdateType { get; }
@@ -98,6 +100,16 @@ namespace SmartPlaylist.Domain
         public SmartPlaylistGroupOptions GroupOptions { get; }
         public string TemplateId { get; }
         internal StringCollection LogEntries { get => _logEntries; }
+
+        private static bool UsesPrimaryImageRule(RuleBase node)
+        {
+            var rule = node as global::SmartPlaylist.Domain.Rule.Rule;
+            if (rule != null)
+                return rule.Criteria?.Definition is HasPrimaryImageCriteriaDefinition;
+
+            var group = node as RuleGroup;
+            return group != null && group.Children.Any(UsesPrimaryImageRule);
+        }
 
         private bool CheckIfCanUpdatePlaylist()
         {

@@ -7,7 +7,7 @@ namespace SmartPlaylist.Services
 {
     public interface IUserItemsProvider
     {
-        IEnumerable<BaseItem> GetItems(User user, string[] itemTypes);
+        IEnumerable<BaseItem> GetItems(User user, string[] itemTypes, bool includeImages = false);
     }
 
     public class UserItemsProvider : IUserItemsProvider
@@ -19,14 +19,14 @@ namespace SmartPlaylist.Services
             _libraryManager = libraryManager;
         }
 
-        public IEnumerable<BaseItem> GetItems(User user, string[] itemTypes)
+        public IEnumerable<BaseItem> GetItems(User user, string[] itemTypes, bool includeImages = false)
         {
-            var query = GetItemsQuery(user, itemTypes);
+            var query = GetItemsQuery(user, itemTypes, includeImages);
             return BaseItem.LibraryManager.GetItemsResult(query).Items;
             //return _libraryManager.GetUserRootFolder().GetItems(query).Items;
         }
 
-        internal static InternalItemsQuery GetItemsQuery(User user, string[] itemTypes)
+        internal static InternalItemsQuery GetItemsQuery(User user, string[] itemTypes, bool includeImages = false)
         {
             return new InternalItemsQuery(user)
             {
@@ -36,7 +36,7 @@ namespace SmartPlaylist.Services
                 IsVirtualItem = false,
                 DtoOptions = new DtoOptions(true)
                 {
-                    EnableImages = false
+                    EnableImages = includeImages
                 }
             };
         }

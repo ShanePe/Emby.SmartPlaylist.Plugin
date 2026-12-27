@@ -294,7 +294,10 @@ namespace SmartPlaylist.Services
                     var playlistItems = GetItemsForFolderId(smartPlaylist, baseFolder.User);
                     var sourceItems = GetLivePlaylistSourceItems(
                         playlistItems,
-                        () => userItemsProvider.GetItems(baseFolder.User, Const.SupportedItemTypeNames).ToArray());
+                        () => userItemsProvider.GetItems(
+                            baseFolder.User,
+                            Const.SupportedItemTypeNames,
+                            smartPlaylist.RequiresImageMetadata).ToArray());
 
                     if (playlistItems.Length == 0)
                     {
@@ -308,7 +311,10 @@ namespace SmartPlaylist.Services
                 else
                 {
                     smartPlaylist.Log($"Source is [{string.Join(", ", Const.SupportedItemTypeNames)}]");
-                    return (baseFolder, userItemsProvider?.GetItems(baseFolder.User, Const.SupportedItemTypeNames).ToArray());
+                    return (baseFolder, userItemsProvider?.GetItems(
+                        baseFolder.User,
+                        Const.SupportedItemTypeNames,
+                        smartPlaylist.RequiresImageMetadata).ToArray());
                 }
             }
         }
