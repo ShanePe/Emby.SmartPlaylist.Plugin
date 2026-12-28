@@ -1,6 +1,11 @@
 # ChangeLog
 ## Unreleased
 
+## Version 3.1.1.41030
+  ## Bug
+  - Refresh live playlists from current library items instead of relying on stale playlist contents.
+  - Accept zero-valued numeric criteria and include the latest entered playlist name when saving.
+
 ## Version 3.1.0.41030
   ## Features
   - Add playlist previews, multi-user distribution, starter templates, and grouping options.\*
