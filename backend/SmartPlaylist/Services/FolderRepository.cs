@@ -293,6 +293,7 @@ namespace SmartPlaylist.Services
                 {
                     var playlistItems = GetItemsForFolderId(smartPlaylist, baseFolder.User);
                     var sourceItems = GetLivePlaylistSourceItems(
+                        smartPlaylist.UpdateType,
                         playlistItems,
                         () => userItemsProvider.GetItems(
                             baseFolder.User,
@@ -319,9 +320,14 @@ namespace SmartPlaylist.Services
             }
         }
 
-        internal static BaseItem[] GetLivePlaylistSourceItems(BaseItem[] playlistItems, Func<BaseItem[]> getLibraryItems)
+        internal static BaseItem[] GetLivePlaylistSourceItems(
+            UpdateType updateType,
+            BaseItem[] playlistItems,
+            Func<BaseItem[]> getLibraryItems)
         {
-            return playlistItems.Length > 0 ? playlistItems : getLibraryItems();
+            return updateType == UpdateType.Live || playlistItems.Length == 0
+                ? getLibraryItems()
+                : playlistItems;
         }
 
         public override Folder GetFolder(Domain.SmartPlaylist smartPlaylist)

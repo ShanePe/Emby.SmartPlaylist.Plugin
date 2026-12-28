@@ -47,7 +47,8 @@ namespace SmartPlaylist.Services.SmartPlaylist
         {
             return smartPlaylist.RulesTree.Select(x => x.Data)
                 .Where(x => x.Criteria != null && typeof(EmptyableValue).IsAssignableFrom(x.Criteria.Value.GetType()))
-                .All(x => !((EmptyableValue)x.Criteria.Value).IsEmpty);
+                .All(x => x.Criteria.Value is NumberValue numberValue && numberValue.Value == 0f
+                    || !((EmptyableValue)x.Criteria.Value).IsEmpty);
         }
 
 

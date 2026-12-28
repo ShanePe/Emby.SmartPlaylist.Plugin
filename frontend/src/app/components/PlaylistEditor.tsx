@@ -122,7 +122,7 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                         value={basicData.name}
                         label="Name:"
                         title="Set the name shown in the playlist list."
-                        onBlur={e =>
+                        onChange={e =>
                             updateBasicData({
                                 name: e.target.value,
                             })

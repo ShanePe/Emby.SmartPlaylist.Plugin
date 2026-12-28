@@ -6,10 +6,10 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui8.html" />
-    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui24.css" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui25.css" />
     <EmbeddedResource Include="Configuration\thumb.png" />
     <EmbeddedResource Include="Configuration\watermark.png" />
-    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui24.js" />
+    <EmbeddedResource Include="Configuration\smartplaylist.3.1.0.41030-ui25.js" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>
