@@ -158,7 +158,8 @@ export const defaultCollectionMode: CollectionMode = 'Item';
 export const defaultUISections: UISections = {
     setup: true,
     sort: true,
-    grouping: false,
+    grouping: true,
+    groupingStateInitialized: true,
     rules: true,
     notes: false
 }

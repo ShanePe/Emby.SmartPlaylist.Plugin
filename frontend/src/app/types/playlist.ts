@@ -66,6 +66,7 @@ export type UISections = {
     setup: boolean,
     sort: boolean,
     grouping: boolean,
+    groupingStateInitialized: boolean,
     rules: boolean,
     notes: boolean
 }

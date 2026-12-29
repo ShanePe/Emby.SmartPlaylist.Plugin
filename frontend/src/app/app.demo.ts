@@ -110,7 +110,8 @@ export const demoAppData: AppData = {
     limitOrdersBy: demoLimitOrdersBy,
     sources: [],
     users: [],
-    isAdmin: false
+    isAdmin: false,
+    starterTemplates: []
 };
 
 export const demoServerResponse: ServerResponse<string> = {

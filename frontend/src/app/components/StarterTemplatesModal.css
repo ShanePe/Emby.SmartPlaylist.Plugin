@@ -1,0 +1,41 @@
+.starter-templates-section {
+    margin-bottom: 1.5em;
+}
+
+.starter-templates-section h3 {
+    margin: 0 0 0.75em;
+}
+
+.starter-template-button {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.75em;
+    text-align: left;
+}
+
+.starter-template-card {
+    margin-bottom: 0.75em;
+    padding: 0.5em 0.75em;
+    border-radius: 0.25em;
+}
+
+.starter-template-custom {
+    border-left: 4px solid #4a90e2;
+    background: rgba(74, 144, 226, 0.12);
+}
+
+.starter-template-custom .starter-template-button {
+    margin-bottom: 0.25em;
+}
+
+.starter-template-remove-button {
+    margin-top: 0.25em;
+}
+
+.starter-template-delete-confirmation {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-wrap: wrap;
+    margin-top: 0.5em;
+}

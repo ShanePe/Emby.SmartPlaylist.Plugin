@@ -28,14 +28,15 @@ namespace SmartPlaylist
 {
     public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
     {
-        private const string CurrentPageName = "smartplaylist.3.1.3.41030-ui27.html";
-        private const string CurrentHtmlResourceName = "smartplaylist.3.1.3.41030-ui27.html";
-        private const string CurrentStylesheetName = "smartplaylist.3.1.3.41030-ui27.css";
-        private const string CurrentScriptName = "smartplaylist.3.1.3.41030-ui27.js";
+        private const string CurrentPageName = "smartplaylist.3.1.3.41030-ui28.html";
+        private const string CurrentHtmlResourceName = "smartplaylist.3.1.3.41030-ui28.html";
+        private const string CurrentStylesheetName = "smartplaylist.3.1.3.41030-ui28.css";
+        private const string CurrentScriptName = "smartplaylist.3.1.3.41030-ui28.js";
 
         public readonly ILogger Logger;
         private readonly ISessionManager _sessionManager;
         public SmartPlaylistValidator SmartPlaylistValidator { get; }
+        public UserStarterTemplateStore UserStarterTemplateStore { get; }
         public IFolderRepository FolderRepository { get; }
         public override Guid Id => Guid.Parse("3C96F5BC-4182-4B86-B05D-F730F2611E45");
         public override string Name => "Smart Playlist";
@@ -84,6 +85,7 @@ namespace SmartPlaylist
 
             LibraryManager = libraryManager;
             ItemRepository = itemRepository;
+            UserStarterTemplateStore = new UserStarterTemplateStore(jsonSerializer, serverApplicationPaths);
             SubscribeMessageHandlers(smartPlaylistProvider, userItemsProvider, FolderRepository,
                 playlistItemsUpdater, smartPlaylistStore, collectionItemsUpdater, libraryManager);
 
@@ -128,6 +130,21 @@ namespace SmartPlaylist
                     EnableInMainMenu = true,
                     MenuIcon = "subscriptions",
                     IsMainConfigPage = true
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.1.3.41030-ui27.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.1.3.41030-ui27.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.1.3.41030-ui27.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
                 },
                 new PluginPageInfo
                 {

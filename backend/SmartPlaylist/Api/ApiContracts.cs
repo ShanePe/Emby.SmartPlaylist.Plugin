@@ -35,6 +35,20 @@ namespace SmartPlaylist.Api
     public class GetAppData : IReturn<AppDataResponse>
     { }
 
+    [Route("/smartplaylist/templates", "POST", Summary = "")]
+    public class SaveUserPlaylistTemplate : IReturn<ResponseDto<StarterPlaylistTemplateDto>>
+    {
+        public string Name { get; set; }
+        public string Description { get; set; }
+        public SmartPlaylistDto Playlist { get; set; }
+    }
+
+    [Route("/smartplaylist/templates/{Id}/delete", "DELETE", Summary = "")]
+    public class DeleteUserPlaylistTemplate : IReturn<ResponseDto<bool>>
+    {
+        public string Id { get; set; }
+    }
+
     [Route("/smartplaylist/info/{Id}", "GET", Summary = "")]
     public class GetPlaylistItems : IReturn<SmartPlaylistInfoDto>
     {

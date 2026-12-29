@@ -6,7 +6,7 @@ import { createPlaylistContextValue, PlaylistContext } from '~/app/state/playlis
 import { appReducer, initAppState } from '~/app/state/app.reducer';
 import { AppContext, createAppContextValue } from '~/app/state/app.context';
 import { loadAppData } from '~/app/app.data';
-import { AppData } from '~/app/types/appData';
+import { AppData, SavedStarterTemplate } from '~/app/types/appData';
 import { PlaylistList } from '~/app/components/PlaylistList';
 import { PlaylistDetail } from '~/app/components/PlaylistDetail';
 import { version } from '~/emby/app.data';
@@ -22,6 +22,8 @@ import { ToastContainer } from 'react-toastify';
 import { Playlist } from '~/app/types/playlist';
 import { DistributePlaylistModal } from '~/app/components/DistributePlaylistModal';
 import { StarterTemplatesModal } from '~/app/components/StarterTemplatesModal';
+import { getAppPlaylistForPlaylist } from '~/app/state/app.selectors';
+import { deleteUserStarterTemplate, saveUserStarterTemplate } from '~/emby/app.data';
 
 export type AppProps = {
     appId: string;
@@ -65,6 +67,7 @@ export const App: React.FC<AppProps> = props => {
     function loadPlaylists() {
         loadAppData(props.appId).then((appData: AppData) => {
             try {
+                setStarterTemplates(appData.starterTemplates || []);
                 appContext.loadAppData(appData);
             } catch (e) {
                 showError({ label: "Error loading playlists", content: e, modal: false });
@@ -81,6 +84,7 @@ export const App: React.FC<AppProps> = props => {
     const [uiFlag, setUIFlag] = React.useState(UIFlags.None);
     const [actionsMenuOpen, setActionsMenuOpen] = React.useState(false);
     const [distributePlaylist, setDistributePlaylist] = React.useState<Playlist | null>(null);
+    const [starterTemplates, setStarterTemplates] = React.useState<SavedStarterTemplate[]>([]);
 
     const doUIFlagResponse = (func, error: string) => {
         try {
@@ -255,7 +259,20 @@ export const App: React.FC<AppProps> = props => {
                                     appContext,
                                 )}
                             >
-                                <PlaylistEditor />
+                                <PlaylistEditor
+                                    onSaveAsTemplate={async (name, description) => {
+                                        const response = await saveUserStarterTemplate(
+                                            name,
+                                            description,
+                                            getAppPlaylistForPlaylist(editedPlaylist),
+                                        );
+                                        if (!response.success || !response.response)
+                                            throw new Error(response.error || 'The template could not be saved.');
+
+                                        setStarterTemplates(current => [...current, response.response]);
+                                        showInfo(`Saved "${name}" as a template.`, false);
+                                    }}
+                                />
                             </PlaylistContext.Provider>
                         </Modal>
                     )}
@@ -334,10 +351,27 @@ export const App: React.FC<AppProps> = props => {
                     )}
                     {uiFlag === UIFlags.Templates && (
                         <StarterTemplatesModal
+                            savedTemplates={starterTemplates}
                             onClose={() => setUIFlag(UIFlags.None)}
                             onSelect={playlist => {
                                 setUIFlag(UIFlags.None);
                                 appContext.addNewPlaylist(playlist);
+                            }}
+                            onDeleteTemplate={async templateId => {
+                                try {
+                                    const response = await deleteUserStarterTemplate(templateId);
+                                    if (!response.success)
+                                        throw new Error(response.error || 'The template could not be deleted.');
+
+                                    setStarterTemplates(current =>
+                                        current.filter(template => template.id !== templateId));
+                                } catch (error) {
+                                    showError({
+                                        label: 'Error deleting template',
+                                        content: error,
+                                        modal: false
+                                    });
+                                }
                             }}
                         />
                     )}

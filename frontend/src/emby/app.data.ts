@@ -1,4 +1,4 @@
-import { AppData, AppPlaylist, HierarchyString, Upload } from '~/app/types/appData';
+import { AppData, AppPlaylist, HierarchyString, SavedStarterTemplate, Upload } from '~/app/types/appData';
 import camelcaseKeys = require('camelcase-keys');
 import { parseDate } from '~/common/helpers/date';
 import { convertObjectPropValues } from '~/common/helpers/object';
@@ -21,7 +21,7 @@ type ApiClient = {
     ajax<T = any>(request: any): Promise<T>;
 };
 
-export const version = "3.1.3.41030-ui27";
+export const version = "3.1.3.41030-ui28";
 
 declare global {
     // tslint:disable-next-line:interface-name
@@ -85,6 +85,39 @@ export const saveAppPlaylist = async (playlist: AppPlaylist, sortJobSave: boolea
     return new Promise<ServerResponse<Playlist>>(res => {
         res(convertResponse<ServerResponse<Playlist>>(response))
     })
+};
+
+export const saveUserStarterTemplate = async (
+    name: string,
+    description: string,
+    playlist: AppPlaylist,
+): Promise<ServerResponse<SavedStarterTemplate>> => {
+    const response = await window.ApiClient.ajax<ServerResponse<SavedStarterTemplate>>({
+        url: `../smartplaylist/templates?v=${version}`,
+        type: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+        },
+        data: JSON.stringify({ name, description, playlist }),
+        contentType: 'application/json',
+        dataType: 'json',
+    });
+    return convertResponse(response);
+};
+
+export const deleteUserStarterTemplate = async (templateId: string): Promise<ServerResponse<boolean>> => {
+    const response = await window.ApiClient.ajax<ServerResponse<boolean>>({
+        url: `../smartplaylist/templates/${templateId}/delete?v=${version}`,
+        type: 'DELETE',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+        },
+        contentType: 'application/json',
+        dataType: 'json',
+    });
+    return convertResponse(response);
 };
 
 export const deletePlaylist = async (playlistId: string, keep: boolean): Promise<any> => {

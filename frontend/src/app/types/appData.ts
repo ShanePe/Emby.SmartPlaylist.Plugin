@@ -5,6 +5,13 @@ import { TreeNodeData } from '~/common/components/TreeView/types/tree';
 export type AppPlaylist = PlaylistBasicData &
     PlaylistRulesTree<Array<TreeNodeData<RuleOrRuleGroup>>>;
 
+export type SavedStarterTemplate = {
+    id: string;
+    name: string;
+    description: string;
+    playlist: AppPlaylist;
+};
+
 export type Source = {
     type: string,
     id: string,
@@ -22,7 +29,8 @@ export type AppData = {
     limitOrdersBy: string[];
     sources: Source[],
     users: User[],
-    isAdmin: boolean
+    isAdmin: boolean;
+    starterTemplates?: SavedStarterTemplate[];
 } & AppPlaylists;
 
 export type AppPlaylists = {

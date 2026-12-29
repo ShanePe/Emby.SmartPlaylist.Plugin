@@ -16,5 +16,6 @@ namespace SmartPlaylist.Api
 
         public UserDto[] Users { get; set; } = new UserDto[0];
         public bool IsAdmin { get; set; }
+        public StarterPlaylistTemplateDto[] StarterTemplates { get; set; } = new StarterPlaylistTemplateDto[0];
     }
 }

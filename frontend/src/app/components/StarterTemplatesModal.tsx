@@ -1,9 +1,14 @@
 import * as React from 'react';
 import { AppContext } from '~/app/state/app.context';
+import { SavedStarterTemplate } from '~/app/types/appData';
 import { Playlist } from '~/app/types/playlist';
-import { Rule } from '~/app/types/rule';
+import { Rule, RuleCriteriaValue, RuleOrRuleGroup } from '~/app/types/rule';
 import { createPlaylist } from '~/app/types/playlist.factory';
+import { createTreeViewData } from '~/common/components/TreeView/types/tree.factory';
+import { TreeViewData } from '~/common/components/TreeView/types/tree';
+import { Guid } from '~/common/helpers/guid';
 import { Modal } from '~/emby/components/Modal';
+import './StarterTemplatesModal.css';
 
 type StarterTemplate = {
     id: string;
@@ -18,7 +23,7 @@ const templates: StarterTemplate[] = [
     {
         id: 'recently-added',
         name: 'Recently Added',
-        description: 'Items added to the library in the last 30 days.',
+        description: 'Items added to the library in the last 30 days. Adjust the rolling window in Rules.',
         criteriaName: 'Date Added',
         operatorName: 'is in the last',
         value: { kind: 'lastPeriod', value: 30, periodType: 'days' }
@@ -26,20 +31,77 @@ const templates: StarterTemplate[] = [
     {
         id: 'annual-seasonal',
         name: 'Annual Seasonal',
-        description: 'A recurring date window, starting December 1 and ending January 5.',
+        description: 'A recurring seasonal window from December 1 through January 5. Edit the dates in Rules.',
         criteriaName: 'Current Date',
         operatorName: 'is in annual period',
         value: { kind: 'annualDateRange', fromMonth: 12, fromDay: 1, toMonth: 1, toDay: 5 }
+    },
+    {
+        id: 'unwatched',
+        name: 'Unwatched',
+        description: 'Items not marked played for the selected user.',
+        criteriaName: 'Played',
+        operatorName: 'is false',
+        value: { kind: 'bool', value: false }
+    },
+    {
+        id: 'favorites',
+        name: 'Favorites',
+        description: 'Items marked as favorites by the selected user.',
+        criteriaName: 'Favorite',
+        operatorName: 'is',
+        value: { kind: 'listValue', value: 'Favorite', numValue: 0 }
+    },
+    {
+        id: 'recently-played',
+        name: 'Recently Played',
+        description: 'Items played by the selected user in the last 30 days. Adjust the window in Rules.',
+        criteriaName: 'Last Played',
+        operatorName: 'is in the last',
+        value: { kind: 'lastPeriod', value: 30, periodType: 'days' }
+    },
+    {
+        id: 'highly-rated',
+        name: 'Highly Rated',
+        description: 'Items with a community rating above 7. Adjust the rating in Rules.',
+        criteriaName: 'Rating (Community)',
+        operatorName: 'is greater than',
+        value: { kind: 'number', value: 7 }
     }
 ];
 
-type StarterTemplatesModalProps = {
-    onClose(): void;
-    onSelect(playlist: Playlist): void;
+const cloneCriteriaValue = (value: RuleCriteriaValue['value']): RuleCriteriaValue['value'] => {
+    switch (value.kind) {
+        case 'date':
+            return { ...value, value: new Date(value.value.getTime()) };
+        case 'dateRange':
+            return {
+                ...value,
+                from: new Date(value.from.getTime()),
+                to: new Date(value.to.getTime())
+            };
+        case 'listValueRange':
+            return { ...value, from: { ...value.from }, to: { ...value.to } };
+        default:
+            return { ...value };
+    }
 };
 
-export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({ onClose, onSelect }) => {
+type StarterTemplatesModalProps = {
+    savedTemplates: SavedStarterTemplate[];
+    onClose(): void;
+    onSelect(playlist: Playlist): void;
+    onDeleteTemplate(templateId: string): Promise<void>;
+};
+
+export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({
+    savedTemplates,
+    onClose,
+    onSelect,
+    onDeleteTemplate
+}) => {
     const appContext = React.useContext(AppContext);
+    const [deleteTemplateId, setDeleteTemplateId] = React.useState<string | null>(null);
 
     const createFromTemplate = (template: StarterTemplate) => {
         const playlist = createPlaylist();
@@ -67,6 +129,63 @@ export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({ on
         return playlist;
     };
 
+    const createFromSavedTemplate = (template: SavedStarterTemplate): Playlist => {
+        const source = template.playlist;
+        const tree = createTreeViewData(source.rulesTree);
+        const idMap: { [key: string]: string } = {};
+        Object.keys(tree.byId).forEach(id => {
+            idMap[id] = Guid.newGuid();
+        });
+
+        const byId: TreeViewData<RuleOrRuleGroup>['byId'] = {};
+        Object.values(tree.byId).forEach(node => {
+            const id = idMap[node.id];
+            let data = node.data;
+            if (data?.kind === 'rule') {
+                data = {
+                    ...data,
+                    id,
+                    criteria: {
+                        ...data.criteria,
+                        operator: { ...data.criteria.operator },
+                        value: cloneCriteriaValue(data.criteria.value)
+                    }
+                };
+            } else if (data) {
+                data = { ...data, id };
+            }
+
+            byId[id] = {
+                ...node,
+                id,
+                children: node.children.map(childId => idMap[childId]),
+                data
+            };
+        });
+
+        const playlist: Playlist = {
+            ...source,
+            id: Guid.newGuid(),
+            name: template.name,
+            internalId: -1,
+            imageId: undefined,
+            priorNames: [],
+            rulesTree: {
+                byId,
+                rootIds: tree.rootIds.map(id => idMap[id])
+            },
+            sortJob: source.sortJob && {
+                enabled: source.sortJob.enabled,
+                updateType: source.sortJob.updateType,
+                orderBy: source.sortJob.orderBy,
+                thenBys: source.sortJob.thenBys ? [...source.sortJob.thenBys] : undefined
+            },
+            uiSections: { ...source.uiSections },
+            groupOptions: source.groupOptions && { ...source.groupOptions }
+        };
+        return playlist;
+    };
+
     return (
         <Modal
             title="Starter templates"
@@ -74,18 +193,69 @@ export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({ on
             onClose={onClose}
             onConfirm={onClose}
         >
-            {templates.map(template => (
-                <button
-                    key={template.id}
-                    type="button"
-                    className="emby-button"
-                    style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: '0.75em' }}
-                    onClick={() => onSelect(createFromTemplate(template))}
-                >
-                    <strong>{template.name}</strong>
-                    <div>{template.description}</div>
-                </button>
-            ))}
+            <section className="starter-templates-section">
+                <h3>Built-in templates</h3>
+                {templates.map(template => (
+                    <button
+                        key={template.id}
+                        type="button"
+                        className="emby-button starter-template-button"
+                        onClick={() => onSelect(createFromTemplate(template))}
+                    >
+                        <strong>{template.name}</strong>
+                        <div>{template.description}</div>
+                    </button>
+                ))}
+            </section>
+            <section className="starter-templates-section">
+                <h3>Your templates</h3>
+                {savedTemplates.length === 0 && (
+                    <p>Save a playlist as a template from the editor to see it here.</p>
+                )}
+                {savedTemplates.map(template => (
+                    <div key={template.id} className="starter-template-card starter-template-custom">
+                        <button
+                            type="button"
+                            className="emby-button starter-template-button"
+                            onClick={() => onSelect(createFromSavedTemplate(template))}
+                        >
+                            <strong>{template.name}</strong>
+                            <div>{template.description}</div>
+                        </button>
+                        {deleteTemplateId === template.id ? (
+                            <div className="starter-template-delete-confirmation" role="group">
+                                <span>Remove this template?</span>
+                                <button
+                                    type="button"
+                                    className="emby-button"
+                                    onClick={() => {
+                                        void onDeleteTemplate(template.id).finally(() => {
+                                            setDeleteTemplateId(null);
+                                        });
+                                    }}
+                                >
+                                    Confirm
+                                </button>
+                                <button
+                                    type="button"
+                                    className="emby-button"
+                                    onClick={() => setDeleteTemplateId(null)}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                className="emby-button starter-template-remove-button"
+                                onClick={() => setDeleteTemplateId(template.id)}
+                            >
+                                Remove
+                            </button>
+                        )}
+                    </div>
+                ))}
+            </section>
         </Modal>
     );
 };

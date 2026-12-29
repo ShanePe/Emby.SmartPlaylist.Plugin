@@ -209,6 +209,9 @@ namespace SmartPlaylist.Api
             return new AppDataResponse
             {
                 Playlists = playlists,
+                StarterTemplates = user == null
+                    ? Array.Empty<StarterPlaylistTemplateDto>()
+                    : await Plugin.Instance.UserStarterTemplateStore.LoadAsync(user.Id).ConfigureAwait(false),
                 Sources = user == null ? SourceDto.All : SourceDto.GetForUser(user),
                 Users = user == null || user.Policy?.IsAdministrator == true
                     ? UserDto.All
@@ -220,6 +223,118 @@ namespace SmartPlaylist.Api
                         : definition)
                     .ToArray()
             };
+        }
+
+        public async Task<ResponseDto<StarterPlaylistTemplateDto>> Post(SaveUserPlaylistTemplate request)
+        {
+            try
+            {
+                if (request == null)
+                    return ResponseDto<StarterPlaylistTemplateDto>.CreateError("Invalid starter template payload.");
+
+                var user = GetUser();
+                if (user == null)
+                    throw new SecurityException("An authenticated Emby user is required for starter templates.");
+
+                var name = request.Name?.Trim();
+                var description = request.Description?.Trim() ?? string.Empty;
+                if (string.IsNullOrWhiteSpace(name) || name.Length > 100)
+                    return ResponseDto<StarterPlaylistTemplateDto>.CreateError(
+                        "A template name of 1 to 100 characters is required.");
+                if (description.Length > 250)
+                    return ResponseDto<StarterPlaylistTemplateDto>.CreateError(
+                        "The template description cannot exceed 250 characters.");
+                if (request.Playlist == null
+                    || request.Playlist.RulesTree == null
+                    || request.Playlist.RulesTree.Length == 0
+                    || request.Playlist.RulesTree.Length > 500)
+                    return ResponseDto<StarterPlaylistTemplateDto>.CreateError(
+                        "A template must contain between 1 and 500 rule nodes.");
+
+                var playlist = request.Playlist;
+                SetMissingPlaylistDefaults(playlist);
+                playlist.Id = Guid.Empty.ToString("D");
+                playlist.Name = name;
+                playlist.UserId = user.Id;
+                playlist.InternalId = 0;
+                playlist.ImageId = null;
+                playlist.OriginalSmartType = playlist.SmartType;
+                playlist.ForceCreate = false;
+                playlist.TemplateId = string.Empty;
+                playlist.LastShuffleUpdate = null;
+                playlist.LastUpdated = null;
+                playlist.LastSync = null;
+                playlist.SyncCount = 0;
+                playlist.LastSyncDuration = 0;
+                playlist.Status = null;
+
+                foreach (var node in playlist.RulesTree)
+                {
+                    if (node?.Data?.Criteria != null)
+                        node.Data.Criteria.UserId = user.Id.ToString("D");
+                }
+
+                var sortJob = playlist.SortJob;
+                playlist.SortJob = new SortJobDto
+                {
+                    Enabled = sortJob.Enabled,
+                    UpdateType = sortJob.UpdateType,
+                    OrderBy = sortJob.OrderBy,
+                    ThenBys = sortJob.ThenBys
+                };
+
+                var template = new StarterPlaylistTemplateDto
+                {
+                    Id = Guid.NewGuid().ToString("D"),
+                    Name = name,
+                    Description = description,
+                    Playlist = playlist
+                };
+                var savedTemplate = await Plugin.Instance.UserStarterTemplateStore
+                    .SaveAsync(user.Id, template)
+                    .ConfigureAwait(false);
+
+                return ResponseDto<StarterPlaylistTemplateDto>.CreateSuccess(savedTemplate);
+            }
+            catch (SecurityException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Instance.Logger.ErrorException($"Error saving starter template: {ex.Message}", ex);
+                return ResponseDto<StarterPlaylistTemplateDto>.CreateError(ex.Message);
+            }
+        }
+
+        public async Task<ResponseDto<bool>> Delete(DeleteUserPlaylistTemplate request)
+        {
+            try
+            {
+                if (request == null || !Guid.TryParse(request.Id, out var templateId))
+                    return ResponseDto<bool>.CreateError("Invalid starter template identifier.");
+
+                var user = GetUser();
+                if (user == null)
+                    throw new SecurityException("An authenticated Emby user is required for starter templates.");
+
+                var deleted = await Plugin.Instance.UserStarterTemplateStore
+                    .DeleteAsync(user.Id, templateId)
+                    .ConfigureAwait(false);
+                if (!deleted)
+                    return ResponseDto<bool>.CreateError("The starter template was not found.");
+
+                return ResponseDto<bool>.CreateSuccess(true);
+            }
+            catch (SecurityException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Instance.Logger.ErrorException($"Error deleting starter template: {ex.Message}", ex);
+                return ResponseDto<bool>.CreateError(ex.Message);
+            }
         }
 
         public async Task<ResponseDto<SmartPlaylistPreviewDto>> Post(PreviewSmartPlaylist request)
