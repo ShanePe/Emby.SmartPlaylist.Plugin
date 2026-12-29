@@ -814,7 +814,7 @@ namespace SmartPlaylist
         {
             var updateAllSmartPlaylistsWithItemsCommandHandler =
                 new UpdateAllSmartPlaylistsCommandHandler(MessageBus, smartPlaylistProvider,
-                    folderRepository, playlistItemsUpdater, collectionItemsUpdater, smartPlaylistStore);
+                    folderRepository, playlistItemsUpdater, collectionItemsUpdater, smartPlaylistStore, userItemsProvider);
 
             var sortAllSmartPlaylistsCommandHandler =
             new SortAllSmartPlaylistsCommandHandler(smartPlaylistProvider, folderRepository, userItemsProvider,

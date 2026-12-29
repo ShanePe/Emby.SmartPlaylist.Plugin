@@ -46,6 +46,24 @@ public class SmartPlaylistUpdaterTests
         Assert.Contains(incomingItem, itemsToProcess);
     }
 
+    [Fact]
+    public void Live_playlist_reprocesses_all_current_source_items_after_queued_updates()
+    {
+        var sourceItems = new BaseItem[]
+        {
+            new Folder { Id = Guid.NewGuid() },
+            new Folder { Id = Guid.NewGuid() },
+            new Folder { Id = Guid.NewGuid() }
+        };
+        var playlist = CreateLivePlaylist();
+        var updater = new SmartPlaylistUpdater(null!, null!, null!, null!, ExecutionModes.Scheduled);
+
+        var itemsToProcess = updater.GetItemsToProcess(playlist, new[] { sourceItems[1] }, sourceItems);
+
+        Assert.Equal(sourceItems.Length, itemsToProcess.Length);
+        Assert.All(sourceItems, item => Assert.Contains(item, itemsToProcess));
+    }
+
     private static SmartPlaylist.Domain.SmartPlaylist CreateLiveCollection(string collectionMode)
     {
         return new SmartPlaylist.Domain.SmartPlaylist(new SmartPlaylistDto
@@ -96,6 +114,34 @@ public class SmartPlaylistUpdaterTests
             },
             Limit = new SmartPlaylistLimitDto(),
             NewItemOrder = new SmartPlaylistNewItemOrderDto { HasSort = true, OrderBy = "Name" },
+            UpdateType = UpdateType.Live.ToString(),
+            SmartType = SmartType.Playlist.ToString(),
+            OriginalSmartType = SmartType.Playlist.ToString()
+        });
+    }
+
+    private static SmartPlaylist.Domain.SmartPlaylist CreateLivePlaylist()
+    {
+        return new SmartPlaylist.Domain.SmartPlaylist(new SmartPlaylistDto
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = "test",
+            RulesTree = new[]
+            {
+                new RuleTreeNodeDto
+                {
+                    Id = "root",
+                    Children = Array.Empty<string>(),
+                    Data = new RuleOrRuleGroupDto
+                    {
+                        Id = "root",
+                        Kind = RuleGroup.Kind,
+                        MatchMode = RuleGroupMatchMode.All.ToString()
+                    }
+                }
+            },
+            Limit = new SmartPlaylistLimitDto(),
+            NewItemOrder = SmartPlaylistNewItemOrderDto.Default,
             UpdateType = UpdateType.Live.ToString(),
             SmartType = SmartType.Playlist.ToString(),
             OriginalSmartType = SmartType.Playlist.ToString()

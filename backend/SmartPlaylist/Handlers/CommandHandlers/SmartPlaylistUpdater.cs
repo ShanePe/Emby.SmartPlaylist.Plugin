@@ -49,11 +49,14 @@ namespace SmartPlaylist.Handlers.CommandHandlers
             }
             else if (smartPlaylist.UpdateType == UpdateType.Live || (smartPlaylist.IsShuffleUpdateType && smartPlaylist.MonitorMode && !smartPlaylist.IsShuffleDue()))
             {
-                ret = (smartPlaylist.SmartType == SmartType.Collection &&
+                if (smartPlaylist.UpdateType == UpdateType.Live && smartPlaylist.SmartType == SmartType.Playlist)
+                    ret = newItems.Union(folderItems, new BaseItemComparer()).ToArray();
+                else if ((smartPlaylist.SmartType == SmartType.Collection &&
                     smartPlaylist.CollectionMode != CollectionMode.Item) ||
-                    (smartPlaylist.SmartType == SmartType.Playlist && smartPlaylist.NewItemOrder.HasSort)
-                    ? folderItems.Union(newItems, new BaseItemComparer()).ToArray()
-                    : newItems;
+                    (smartPlaylist.SmartType == SmartType.Playlist && smartPlaylist.NewItemOrder.HasSort))
+                    ret = folderItems.Union(newItems, new BaseItemComparer()).ToArray();
+                else
+                    ret = newItems;
             }
             else
             {

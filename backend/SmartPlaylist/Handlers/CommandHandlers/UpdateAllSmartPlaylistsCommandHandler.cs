@@ -21,18 +21,20 @@ namespace SmartPlaylist.Handlers.CommandHandlers
         private readonly IFolderRepository _folderRepository;
         private readonly ISmartPlaylistProvider _smartPlaylistProvider;
         private readonly ISmartPlaylistStore _smartPlaylistStore;
+        private readonly IUserItemsProvider _userItemsProvider;
 
         public UpdateAllSmartPlaylistsCommandHandler(MessageBus messageBus,
             ISmartPlaylistProvider smartPlaylistProvider, IFolderRepository folderRepository,
-            IFolderItemsUpdater playlistItemsUpdater, IFolderItemsUpdater collectionItemsUpdater, ISmartPlaylistStore smartPlaylistStore)
+            IFolderItemsUpdater playlistItemsUpdater, IFolderItemsUpdater collectionItemsUpdater,
+            ISmartPlaylistStore smartPlaylistStore, IUserItemsProvider userItemsProvider)
         {
             _messageBus = messageBus;
             _smartPlaylistProvider = smartPlaylistProvider;
             _folderRepository = folderRepository;
             _playlistItemsUpdater = playlistItemsUpdater;
             _collectionItemsUpdater = collectionItemsUpdater;
-            _smartPlaylistProvider = smartPlaylistProvider;
             _smartPlaylistStore = smartPlaylistStore;
+            _userItemsProvider = userItemsProvider;
         }
 
         public async Task HandleAsync(UpdateAllSmartPlaylistsCommand message)
@@ -65,7 +67,7 @@ namespace SmartPlaylist.Handlers.CommandHandlers
 
         private async Task GetTasks(Domain.SmartPlaylist smartPlaylist, BaseItem[] items)
         {
-            SmartPlaylistUpdater updater = new SmartPlaylistUpdater(_folderRepository, _playlistItemsUpdater, _collectionItemsUpdater, _smartPlaylistStore, ExecutionModes.Scheduled);
+            SmartPlaylistUpdater updater = new SmartPlaylistUpdater(_folderRepository, _playlistItemsUpdater, _collectionItemsUpdater, _smartPlaylistStore, ExecutionModes.Scheduled, _userItemsProvider);
             await updater.Update(smartPlaylist, items);
         }
 
