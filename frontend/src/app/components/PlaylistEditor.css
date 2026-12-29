@@ -2,12 +2,6 @@
     margin-bottom: 10px;
 }
 
-.playlist-editor-template-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 0.75em;
-}
-
 .playlist-editor-template-field {
     margin-bottom: 1em;
 }

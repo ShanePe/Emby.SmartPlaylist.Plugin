@@ -17,10 +17,7 @@ import { TextArea } from '~/emby/components/TextArea';
 import { showError } from '~/common/helpers/utils';
 import { getAppPlaylistForPlaylist } from '~/app/state/app.selectors';
 import { previewSmartPlaylist, SmartPlaylistPreview } from '~/emby/app.data';
-import { Modal } from '~/emby/components/Modal';
-type PlaylistEditorProps = {
-    onSaveAsTemplate(name: string, description: string): Promise<void>;
-};
+type PlaylistEditorProps = {};
 
 const sectionHelp = {
     setup: 'Choose the playlist type, source, and refresh behavior.\nType: Create a playlist or collection.\nEpiMode: Choose how a collection handles episodic content.\nSource Type and Source: Choose where items come from.\nName: Set the name shown in the playlist list.\nUpdate type: Choose how the playlist is refreshed.\nMonitor: For shuffle modes, watch library changes between scheduled rebuilds; this has a performance cost.',
@@ -31,7 +28,7 @@ const sectionHelp = {
 };
 
 
-export const PlaylistEditor: React.FC<PlaylistEditorProps> = ({ onSaveAsTemplate }) => {
+export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
     const playlistContext = React.useContext(PlaylistContext);
     const appContext = React.useContext(AppContext);
     const { updateBasicData, changeExpand, isShuffleUpdateType } = playlistContext;
@@ -47,26 +44,9 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = ({ onSaveAsTemplate
     };
     const [preview, setPreview] = React.useState<SmartPlaylistPreview | null>(null);
     const [previewLoading, setPreviewLoading] = React.useState(false);
-    const [saveAsTemplateOpen, setSaveAsTemplateOpen] = React.useState(false);
-    const [templateName, setTemplateName] = React.useState('');
-    const [templateDescription, setTemplateDescription] = React.useState('');
-    const [savingTemplate, setSavingTemplate] = React.useState(false);
 
     return (
         <>
-            <div className="playlist-editor-template-actions">
-                <button
-                    type="button"
-                    className="emby-button"
-                    onClick={() => {
-                        setTemplateName(basicData.name);
-                        setTemplateDescription('');
-                        setSaveAsTemplateOpen(true);
-                    }}
-                >
-                    Save as template
-                </button>
-            </div>
             <Collapsible
                 trigger={<SectionTrigger title="Setup" helpText={sectionHelp.setup} />}
                 open={basicData.uiSections.setup}
@@ -510,46 +490,6 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = ({ onSaveAsTemplate
                     }}
                 />
             </Collapsible>
-            {saveAsTemplateOpen && (
-                <Modal
-                    title="Save as template"
-                    confirmLabel={savingTemplate ? 'Saving...' : 'Save template'}
-                    confirmDisable={savingTemplate || !templateName.trim()}
-                    onClose={() => {
-                        if (!savingTemplate) setSaveAsTemplateOpen(false);
-                    }}
-                    onConfirm={async () => {
-                        setSavingTemplate(true);
-                        try {
-                            await onSaveAsTemplate(templateName.trim(), templateDescription.trim());
-                            setSaveAsTemplateOpen(false);
-                        } catch (error) {
-                            showError({ label: 'Error saving template', content: error, modal: true });
-                        } finally {
-                            setSavingTemplate(false);
-                        }
-                    }}
-                >
-                    <div className="playlist-editor-template-field">
-                        <label htmlFor="starter-template-name">Template name</label>
-                        <Input
-                            id="starter-template-name"
-                            value={templateName}
-                            maxLength={100}
-                            onChange={event => setTemplateName(event.currentTarget.value)}
-                        />
-                    </div>
-                    <div className="playlist-editor-template-field">
-                        <label htmlFor="starter-template-description">Description</label>
-                        <Input
-                            id="starter-template-description"
-                            value={templateDescription}
-                            maxLength={250}
-                            onChange={event => setTemplateDescription(event.currentTarget.value)}
-                        />
-                    </div>
-                </Modal>
-            )}
         </>
     );
 };

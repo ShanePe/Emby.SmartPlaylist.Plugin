@@ -20,6 +20,7 @@ import { Inline } from '~/common/components/Inline';
 import { Import } from './Import';
 import { ToastContainer } from 'react-toastify';
 import { Playlist } from '~/app/types/playlist';
+import { Input } from '~/common/components/Input';
 import { DistributePlaylistModal } from '~/app/components/DistributePlaylistModal';
 import { StarterTemplatesModal } from '~/app/components/StarterTemplatesModal';
 import { getAppPlaylistForPlaylist } from '~/app/state/app.selectors';
@@ -85,6 +86,10 @@ export const App: React.FC<AppProps> = props => {
     const [actionsMenuOpen, setActionsMenuOpen] = React.useState(false);
     const [distributePlaylist, setDistributePlaylist] = React.useState<Playlist | null>(null);
     const [starterTemplates, setStarterTemplates] = React.useState<SavedStarterTemplate[]>([]);
+    const [saveTemplateOpen, setSaveTemplateOpen] = React.useState(false);
+    const [templateName, setTemplateName] = React.useState('');
+    const [templateDescription, setTemplateDescription] = React.useState('');
+    const [savingTemplate, setSavingTemplate] = React.useState(false);
 
     const doUIFlagResponse = (func, error: string) => {
         try {
@@ -189,7 +194,7 @@ export const App: React.FC<AppProps> = props => {
                                             setUIFlag(UIFlags.Templates);
                                         }}
                                     >
-                                        <i className="md-icon button-icon button-icon-left" aria-hidden="true">auto_awesome</i>
+                                        <i className="md-icon button-icon button-icon-left" aria-hidden="true">bookmark</i>
                                     </button>
                                 </div>
                                 <button
@@ -248,6 +253,14 @@ export const App: React.FC<AppProps> = props => {
                     {editedPlaylist && (
                         <Modal
                             confirmLabel="Save"
+                            confirmDropdownItem={{
+                                label: 'Save as template',
+                                onClick: () => {
+                                    setTemplateName(editedPlaylist.name);
+                                    setTemplateDescription('');
+                                    setSaveTemplateOpen(true);
+                                }
+                            }}
                             onClose={() => { dismissToast(); discardPlaylist(); }}
                             title={isNewPlaylist(editedPlaylist.id) ? 'Add Playlist' : 'Edit Playlist'}
                             onConfirm={() => { dismissToast(); savePlaylist(); }}
@@ -259,21 +272,57 @@ export const App: React.FC<AppProps> = props => {
                                     appContext,
                                 )}
                             >
-                                <PlaylistEditor
-                                    onSaveAsTemplate={async (name, description) => {
-                                        const response = await saveUserStarterTemplate(
-                                            name,
-                                            description,
-                                            getAppPlaylistForPlaylist(editedPlaylist),
-                                        );
-                                        if (!response.success || !response.response)
-                                            throw new Error(response.error || 'The template could not be saved.');
-
-                                        setStarterTemplates(current => [...current, response.response]);
-                                        showInfo(`Saved "${name}" as a template.`, false);
-                                    }}
-                                />
+                                <PlaylistEditor />
                             </PlaylistContext.Provider>
+                        </Modal>
+                    )}
+                    {editedPlaylist && saveTemplateOpen && (
+                        <Modal
+                            title="Save as template"
+                            confirmLabel={savingTemplate ? 'Saving...' : 'Save template'}
+                            confirmDisable={savingTemplate || !templateName.trim()}
+                            onClose={() => {
+                                if (!savingTemplate) setSaveTemplateOpen(false);
+                            }}
+                            onConfirm={async () => {
+                                setSavingTemplate(true);
+                                try {
+                                    const response = await saveUserStarterTemplate(
+                                        templateName.trim(),
+                                        templateDescription.trim(),
+                                        getAppPlaylistForPlaylist(editedPlaylist),
+                                    );
+                                    if (!response.success || !response.response)
+                                        throw new Error(response.error || 'The template could not be saved.');
+
+                                    setStarterTemplates(current => [...current, response.response]);
+                                    showInfo(`Saved "${templateName.trim()}" as a template.`, false);
+                                    setSaveTemplateOpen(false);
+                                } catch (error) {
+                                    showError({ label: 'Error saving template', content: error, modal: true });
+                                } finally {
+                                    setSavingTemplate(false);
+                                }
+                            }}
+                        >
+                            <div className="playlist-editor-template-field">
+                                <label htmlFor="starter-template-name">Template name</label>
+                                <Input
+                                    id="starter-template-name"
+                                    value={templateName}
+                                    maxLength={100}
+                                    onChange={event => setTemplateName(event.currentTarget.value)}
+                                />
+                            </div>
+                            <div className="playlist-editor-template-field">
+                                <label htmlFor="starter-template-description">Description</label>
+                                <Input
+                                    id="starter-template-description"
+                                    value={templateDescription}
+                                    maxLength={250}
+                                    onChange={event => setTemplateDescription(event.currentTarget.value)}
+                                />
+                            </div>
                         </Modal>
                     )}
 

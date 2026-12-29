@@ -3,6 +3,66 @@
     padding-right: 10px;
 }
 
+.modal-confirm-split {
+    display: flex;
+    width: 100%;
+}
+
+.modal-confirm-split > button {
+    flex: 1;
+    min-width: 0;
+    border-radius: 0.25em 0 0 0.25em !important;
+}
+
+.modal-confirm-options {
+    position: relative;
+    flex: 0 0 3.25em;
+}
+
+.modal-confirm-options > summary {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-background);
+    border-radius: 0 0.25em 0.25em 0;
+    background: var(--theme-background);
+    color: var(--theme-text-color);
+    cursor: pointer;
+    list-style: none;
+}
+
+.modal-confirm-options > summary::-webkit-details-marker {
+    display: none;
+}
+
+.modal-confirm-options[open] > summary {
+    background: hsla(
+        var(--theme-primary-color-hue),
+        var(--theme-primary-color-saturation),
+        var(--theme-primary-color-lightness),
+        0.1
+    );
+}
+
+.modal-confirm-options > div {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.35em);
+    z-index: 10002;
+    min-width: 13em;
+    padding: 0.35em;
+    border: 1px solid var(--line-background);
+    border-radius: 0.35em;
+    background: var(--theme-background);
+    box-shadow: 0 0 0.65em rgba(0, 0, 0, 0.25);
+}
+
+.modal-confirm-options [role="menuitem"] {
+    width: 100%;
+    text-align: left;
+}
+
 .dialogBackdrop {
     z-index: 10000 !important;
 }

@@ -8,12 +8,17 @@ export type ModalProps = {
     title?: string;
     confirmLabel: string;
     confirmDisable?: boolean;
+    confirmDropdownItem?: {
+        label: string;
+        onClick(): void;
+    };
     onClose(): void;
     onConfirm(): void;
     small?: boolean;
 };
 
 export const Modal: React.FC<ModalProps> = props => {
+    const confirmDropdownRef = React.useRef<HTMLDetailsElement>(null);
     if (props.small === undefined) props.small = false;
     return ReactDOM.createPortal(
         <>
@@ -37,15 +42,46 @@ export const Modal: React.FC<ModalProps> = props => {
                     <div className="formDialogContent scrollY">
                         <div className="dialogContentInner">{props.children}</div>
                         <div className="formDialogFooter">
-                            <Button
-                                type="submit"
-                                onClick={_ => props.onConfirm()}
-                                isBlock={true}
-                                class="formDialogFooterItem"
-                                disabled={props.confirmDisable}
-                            >
-                                {props.confirmLabel}
-                            </Button>
+                            {props.confirmDropdownItem ? (
+                                <div className="modal-confirm-split">
+                                    <Button
+                                        type="submit"
+                                        onClick={_ => props.onConfirm()}
+                                        disabled={props.confirmDisable}
+                                    >
+                                        {props.confirmLabel}
+                                    </Button>
+                                    <details className="modal-confirm-options" ref={confirmDropdownRef}>
+                                        <summary aria-label="More save options" title="More save options">
+                                            <i className="md-icon" aria-hidden="true">arrow_drop_down</i>
+                                        </summary>
+                                        <div role="menu">
+                                            <button
+                                                type="button"
+                                                role="menuitem"
+                                                className="emby-button"
+                                                onClick={() => {
+                                                    if (confirmDropdownRef.current)
+                                                        confirmDropdownRef.current.open = false;
+                                                    props.confirmDropdownItem?.onClick();
+                                                }}
+                                            >
+                                                {props.confirmDropdownItem.label}
+                                            </button>
+                                        </div>
+                                    </details>
+                                </div>
+                            ) : (
+                                <Button
+                                    type="submit"
+                                    onClick={_ => props.onConfirm()}
+                                    isBlock={true}
+                                    class="formDialogFooterItem"
+                                    disabled={props.confirmDisable}
+                                >
+                                    {props.confirmLabel}
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>
