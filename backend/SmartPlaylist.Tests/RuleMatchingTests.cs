@@ -174,14 +174,23 @@ public class EmbyPageAssetTests
     public void Versioned_asset_names_route_to_cache_busted_resources()
     {
         var plugin = (Plugin)RuntimeHelpers.GetUninitializedObject(typeof(Plugin));
-        var currentHtml = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.1.3.41030-ui28.html";
-        var currentScript = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.1.3.41030-ui28.js";
-        var currentStylesheet = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.1.3.41030-ui28.css";
+        var currentHtml = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.1.3.41030-ui29.html";
+        var currentScript = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.1.3.41030-ui29.js";
+        var currentStylesheet = $"{typeof(Plugin).Namespace}.Configuration.smartplaylist.3.1.3.41030-ui29.css";
         var pages = plugin.GetPages();
 
         Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.1.3.41030-ui29.html"
+            && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
             page.Name == "smartplaylist.3.1.3.41030-ui28.html"
             && page.EmbeddedResourcePath == currentHtml);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.1.3.41030-ui28.js"
+            && page.EmbeddedResourcePath == currentScript);
+        Assert.Contains(pages, page =>
+            page.Name == "smartplaylist.3.1.3.41030-ui28.css"
+            && page.EmbeddedResourcePath == currentStylesheet);
         Assert.Contains(pages, page =>
             page.Name == "smartplaylist.3.1.3.41030-ui27.html"
             && page.EmbeddedResourcePath == currentHtml);
