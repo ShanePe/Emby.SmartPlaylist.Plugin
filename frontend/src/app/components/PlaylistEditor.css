@@ -55,30 +55,6 @@
     );
 }
 
-.playlist-editor-grouping-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    align-items: center;
-    gap: 1em 1.25em;
-}
-
-.playlist-editor-grouping-grid .inputContainer,
-.playlist-editor-grouping-grid .selectContainer {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-}
-
-.playlist-editor-grouping-grid input,
-.playlist-editor-grouping-grid select {
-    box-sizing: border-box;
-    width: 100%;
-}
-
-.playlist-editor-grouping-grid .label-right-container {
-    min-height: 2.5em;
-}
-
 .smart-playlist-preview {
     margin: 1em 0;
     padding: 1em;

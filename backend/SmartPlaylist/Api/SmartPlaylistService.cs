@@ -241,9 +241,9 @@ namespace SmartPlaylist.Api
                 if (string.IsNullOrWhiteSpace(name) || name.Length > 100)
                     return ResponseDto<StarterPlaylistTemplateDto>.CreateError(
                         "A template name of 1 to 100 characters is required.");
-                if (description.Length > 250)
+                if (string.IsNullOrWhiteSpace(description) || description.Length > 250)
                     return ResponseDto<StarterPlaylistTemplateDto>.CreateError(
-                        "The template description cannot exceed 250 characters.");
+                        "A template description of 1 to 250 characters is required.");
                 if (request.Playlist == null
                     || request.Playlist.RulesTree == null
                     || request.Playlist.RulesTree.Length == 0

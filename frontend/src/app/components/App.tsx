@@ -280,46 +280,78 @@ export const App: React.FC<AppProps> = props => {
                         <Modal
                             title="Save as template"
                             confirmLabel={savingTemplate ? 'Saving...' : 'Save template'}
-                            confirmDisable={savingTemplate || !templateName.trim()}
+                            confirmDisable={savingTemplate || !templateName.trim() || !templateDescription.trim()}
                             onClose={() => {
                                 if (!savingTemplate) setSaveTemplateOpen(false);
                             }}
                             onConfirm={async () => {
                                 setSavingTemplate(true);
+                                const name = templateName.trim();
+                                const description = templateDescription.trim();
+                                const existingTemplateIds = new Set(starterTemplates.map(template => template.id));
+                                let savedTemplate: SavedStarterTemplate | undefined;
                                 try {
-                                    const response = await saveUserStarterTemplate(
-                                        templateName.trim(),
-                                        templateDescription.trim(),
+                                    savedTemplate = await saveUserStarterTemplate(
+                                        name,
+                                        description,
                                         getAppPlaylistForPlaylist(editedPlaylist),
                                     );
-                                    if (!response.success || !response.response)
-                                        throw new Error(response.error || 'The template could not be saved.');
-
-                                    setStarterTemplates(current => [...current, response.response]);
-                                    showInfo(`Saved "${templateName.trim()}" as a template.`, false);
-                                    setSaveTemplateOpen(false);
                                 } catch (error) {
                                     showError({ label: 'Error saving template', content: error, modal: true });
-                                } finally {
                                     setSavingTemplate(false);
+                                    return;
                                 }
+
+                                if (savedTemplate) {
+                                    setStarterTemplates(current => [...current, savedTemplate]);
+                                } else {
+                                    try {
+                                        const appData = await loadAppData(props.appId);
+                                        const refreshedTemplates = appData.starterTemplates || [];
+                                        if (!refreshedTemplates.some(template =>
+                                            template.name === name && !existingTemplateIds.has(template.id)))
+                                            throw new Error('The new template did not appear in the refreshed list.');
+
+                                        setStarterTemplates(refreshedTemplates);
+                                    } catch (error) {
+                                        setSaveTemplateOpen(false);
+                                        showError({
+                                            label: 'Template save could not be verified',
+                                            content: error,
+                                            modal: false
+                                        });
+                                        setSavingTemplate(false);
+                                        return;
+                                    }
+                                }
+                                showInfo(`Saved "${name}" as a template.`, false);
+                                setSaveTemplateOpen(false);
+                                setSavingTemplate(false);
                             }}
                         >
                             <div className="playlist-editor-template-field">
-                                <label htmlFor="starter-template-name">Template name</label>
+                                <label htmlFor="starter-template-name">
+                                    Template name <span aria-hidden="true">*</span>
+                                </label>
                                 <Input
                                     id="starter-template-name"
                                     value={templateName}
                                     maxLength={100}
+                                    required={true}
+                                    aria-required="true"
                                     onChange={event => setTemplateName(event.currentTarget.value)}
                                 />
                             </div>
                             <div className="playlist-editor-template-field">
-                                <label htmlFor="starter-template-description">Description</label>
+                                <label htmlFor="starter-template-description">
+                                    Description <span aria-hidden="true">*</span>
+                                </label>
                                 <Input
                                     id="starter-template-description"
                                     value={templateDescription}
                                     maxLength={250}
+                                    required={true}
+                                    aria-required="true"
                                     onChange={event => setTemplateDescription(event.currentTarget.value)}
                                 />
                             </div>
@@ -408,10 +440,7 @@ export const App: React.FC<AppProps> = props => {
                             }}
                             onDeleteTemplate={async templateId => {
                                 try {
-                                    const response = await deleteUserStarterTemplate(templateId);
-                                    if (!response.success)
-                                        throw new Error(response.error || 'The template could not be deleted.');
-
+                                    await deleteUserStarterTemplate(templateId);
                                     setStarterTemplates(current =>
                                         current.filter(template => template.id !== templateId));
                                 } catch (error) {

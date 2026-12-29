@@ -52,7 +52,11 @@ export const Modal: React.FC<ModalProps> = props => {
                                         {props.confirmLabel}
                                     </Button>
                                     <details className="modal-confirm-options" ref={confirmDropdownRef}>
-                                        <summary aria-label="More save options" title="More save options">
+                                        <summary
+                                            className="raised emby-button button-submit"
+                                            aria-label="More save options"
+                                            title="More save options"
+                                        >
                                             <i className="md-icon" aria-hidden="true">arrow_drop_down</i>
                                         </summary>
                                         <div role="menu">

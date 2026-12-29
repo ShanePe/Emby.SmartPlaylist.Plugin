@@ -303,11 +303,10 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                     },
                 })}
             >
-                <div className="playlist-editor-grouping-grid">
+                <Inline>
                     <Toggle
                         id="Toggle-Next-Up-Per-Series"
                         label="Next Up per Series"
-                        labelPos="right"
                         labelTooltip="Keep only the next unplayed episode for each series, based on the current user's playback history."
                         checked={groupOptions.nextUpPerSeries}
                         onToggled={checked => updateBasicData({
@@ -318,7 +317,6 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                         <Toggle
                             id="Toggle-Skip-Specials"
                             label="Skip specials"
-                            labelPos="right"
                             labelTooltip="Exclude season 0 episodes from next-up selection."
                             checked={groupOptions.skipSpecialsInNextUp}
                             onToggled={checked => updateBasicData({
@@ -327,6 +325,7 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                         />
                     )}
                     <Select
+                        maxWidth={true}
                         label="Cap by:"
                         title="Group matching items by this category before applying the per-group cap."
                         values={['None', 'Series', 'Album', 'Artist', 'Director', 'Genre', 'Studio']}
@@ -336,6 +335,7 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                         })}
                     />
                     <Input
+                        maxWidth={true}
                         label="Max per group:"
                         title="Keep up to this many items in each group. Set to 0 for no cap."
                         type="number"
@@ -349,7 +349,7 @@ export const PlaylistEditor: React.FC<PlaylistEditorProps> = () => {
                             }
                         })}
                     />
-                </div>
+                </Inline>
             </Collapsible>
             <Collapsible
                 trigger={<SectionTrigger title="Rules" helpText={sectionHelp.rules} />}

@@ -4,30 +4,43 @@
 }
 
 .modal-confirm-split {
-    display: flex;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 3.25em;
     width: 100%;
 }
 
 .modal-confirm-split > button {
-    flex: 1;
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 1;
     min-width: 0;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    border-right: 0 !important;
     border-radius: 0.25em 0 0 0.25em !important;
+    text-align: center;
 }
 
 .modal-confirm-options {
     position: relative;
-    flex: 0 0 3.25em;
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+    margin: 0;
 }
 
 .modal-confirm-options > summary {
     display: flex;
-    height: 100%;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100%;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--line-background);
-    border-radius: 0 0.25em 0.25em 0;
-    background: var(--theme-background);
-    color: var(--theme-text-color);
+    margin: 0 !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 0 0.25em 0.25em 0 !important;
     cursor: pointer;
     list-style: none;
 }
@@ -37,12 +50,7 @@
 }
 
 .modal-confirm-options[open] > summary {
-    background: hsla(
-        var(--theme-primary-color-hue),
-        var(--theme-primary-color-saturation),
-        var(--theme-primary-color-lightness),
-        0.1
-    );
+    filter: brightness(0.9);
 }
 
 .modal-confirm-options > div {

@@ -21,15 +21,59 @@
 
 .starter-template-custom {
     border-left: 4px solid #4a90e2;
-    background: rgba(74, 144, 226, 0.12);
+    background: rgba(74, 144, 226, 0.14);
 }
 
-.starter-template-custom .starter-template-button {
-    margin-bottom: 0.25em;
+.starter-template-built-in {
+    border-left: 4px solid #3aa981;
+    background: rgba(58, 169, 129, 0.12);
 }
 
-.starter-template-remove-button {
-    margin-top: 0.25em;
+.starter-template-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.starter-template-row .starter-template-button {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+    background: transparent !important;
+}
+
+.starter-template-row .starter-template-delete-button {
+    box-sizing: border-box;
+    display: inline-flex !important;
+    flex: 0 0 2.25em;
+    align-items: center;
+    justify-content: center;
+    width: 2.25em;
+    min-width: 2.25em;
+    height: 2.25em;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid rgba(211, 47, 47, 0.2) !important;
+    border-radius: 50% !important;
+    background: rgba(211, 47, 47, 0.08) !important;
+    color: var(--theme-error-color, #d32f2f) !important;
+}
+
+.starter-template-delete-icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.starter-template-row .starter-template-delete-button:hover,
+.starter-template-row .starter-template-delete-button:focus-visible {
+    background: rgba(211, 47, 47, 0.16) !important;
 }
 
 .starter-template-delete-confirmation {

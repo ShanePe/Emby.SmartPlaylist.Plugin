@@ -199,7 +199,7 @@ export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({
                     <button
                         key={template.id}
                         type="button"
-                        className="emby-button starter-template-button"
+                        className="emby-button starter-template-button starter-template-card starter-template-built-in"
                         onClick={() => onSelect(createFromTemplate(template))}
                     >
                         <strong>{template.name}</strong>
@@ -214,16 +214,41 @@ export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({
                 )}
                 {savedTemplates.map(template => (
                     <div key={template.id} className="starter-template-card starter-template-custom">
-                        <button
-                            type="button"
-                            className="emby-button starter-template-button"
-                            onClick={() => onSelect(createFromSavedTemplate(template))}
-                        >
-                            <strong>{template.name}</strong>
-                            <div>{template.description}</div>
-                        </button>
+                        <div className="starter-template-row">
+                            <button
+                                type="button"
+                                className="emby-button starter-template-button"
+                                onClick={() => onSelect(createFromSavedTemplate(template))}
+                            >
+                                <strong>{template.name}</strong>
+                                <div>{template.description}</div>
+                            </button>
+                            <button
+                                type="button"
+                                className="emby-button starter-template-delete-button"
+                                aria-label={`Delete ${template.name} template`}
+                                aria-expanded={deleteTemplateId === template.id}
+                                title={`Delete ${template.name} template`}
+                                onClick={() => setDeleteTemplateId(
+                                    deleteTemplateId === template.id ? null : template.id
+                                )}
+                            >
+                                <svg
+                                    className="starter-template-delete-icon"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                                    <path d="M10 11v6M14 11v6" />
+                                </svg>
+                            </button>
+                        </div>
                         {deleteTemplateId === template.id ? (
-                            <div className="starter-template-delete-confirmation" role="group">
+                            <div
+                                className="starter-template-delete-confirmation"
+                                role="group"
+                                aria-label={`Delete ${template.name} template confirmation`}
+                            >
                                 <span>Remove this template?</span>
                                 <button
                                     type="button"
@@ -244,15 +269,7 @@ export const StarterTemplatesModal: React.FC<StarterTemplatesModalProps> = ({
                                     Cancel
                                 </button>
                             </div>
-                        ) : (
-                            <button
-                                type="button"
-                                className="emby-button starter-template-remove-button"
-                                onClick={() => setDeleteTemplateId(template.id)}
-                            >
-                                Remove
-                            </button>
-                        )}
+                        ) : null}
                     </div>
                 ))}
             </section>

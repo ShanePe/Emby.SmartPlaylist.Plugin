@@ -8,7 +8,7 @@ const { TypedCssModulesPlugin } = require('typed-css-modules-webpack-plugin');
 
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const MiniCssExtractPluginConfig = new MiniCssExtractPlugin({
-    filename: 'smartplaylist.3.1.3.41030-ui29.css',
+    filename: 'smartplaylist.3.1.3.41030-ui36.css',
 });
 const outDir = path.join(__dirname, '../backend/SmartPlaylist/Configuration');
 
@@ -68,7 +68,7 @@ module.exports = {
 
     output: {
         path: outDir,
-        filename: 'smartplaylist.3.1.3.41030-ui29.js',
+        filename: 'smartplaylist.3.1.3.41030-ui36.js',
         library: {
             type: 'amd',
             export: 'default',
