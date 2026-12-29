@@ -19,7 +19,8 @@
     justify-content: center;
     margin: 0 !important;
     border-right: 0 !important;
-    border-radius: 0.25em 0 0 0.25em !important;
+    /* The primary button spans under the dropdown, so its far corners must be rounded too. */
+    border-radius: 9999px !important;
     text-align: center;
 }
 
@@ -40,7 +41,7 @@
     justify-content: center;
     margin: 0 !important;
     border-left: 1px solid rgba(255, 255, 255, 0.35) !important;
-    border-radius: 0 0.25em 0.25em 0 !important;
+    border-radius: 0 9999px 9999px 0 !important;
     cursor: pointer;
     list-style: none;
 }
@@ -67,7 +68,14 @@
 }
 
 .modal-confirm-options [role="menuitem"] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5em;
     width: 100%;
+    padding-left: 1em;
+    padding-right: 1em;
+    border-radius: 9999px !important;
     text-align: left;
 }
 

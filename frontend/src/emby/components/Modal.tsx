@@ -9,6 +9,7 @@ export type ModalProps = {
     confirmLabel: string;
     confirmDisable?: boolean;
     confirmDropdownItem?: {
+        icon?: string;
         label: string;
         onClick(): void;
     };
@@ -70,7 +71,12 @@ export const Modal: React.FC<ModalProps> = props => {
                                                     props.confirmDropdownItem?.onClick();
                                                 }}
                                             >
-                                                {props.confirmDropdownItem.label}
+                                                {props.confirmDropdownItem.icon && (
+                                                    <i className="md-icon" aria-hidden="true">
+                                                        {props.confirmDropdownItem.icon}
+                                                    </i>
+                                                )}
+                                                <span>{props.confirmDropdownItem.label}</span>
                                             </button>
                                         </div>
                                     </details>

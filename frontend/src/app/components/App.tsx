@@ -254,6 +254,7 @@ export const App: React.FC<AppProps> = props => {
                         <Modal
                             confirmLabel="Save"
                             confirmDropdownItem={{
+                                icon: 'bookmark',
                                 label: 'Save as template',
                                 onClick: () => {
                                     setTemplateName(editedPlaylist.name);
