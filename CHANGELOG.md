@@ -1,12 +1,15 @@
 # ChangeLog
 ## Unreleased
 
-## Version 3.1.2.41030
+## Version 3.1.3.41030
   ## Bug
   - Keep Live playlists in sync after batched playback and user-data changes by reconciling against the full current library source.
 
+  ## UI
+  - Display the current release version and load matching embedded page assets.
+
   ## Tests
-  - Add coverage for inactivity-based batching and the absolute flush limit.
+  - Add coverage for inactivity-based batching, the absolute flush limit, and release asset consistency.
 
 ## Version 3.1.1.41030
   ## Bug

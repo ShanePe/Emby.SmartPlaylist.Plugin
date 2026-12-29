@@ -28,10 +28,10 @@ namespace SmartPlaylist
 {
     public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IHasThumbImage
     {
-        private const string CurrentPageName = "smartplaylist.3.1.1.41030-ui26.html";
-        private const string CurrentHtmlResourceName = "smartplaylist.3.1.1.41030-ui8.html";
-        private const string CurrentStylesheetName = "smartplaylist.3.1.1.41030-ui26.css";
-        private const string CurrentScriptName = "smartplaylist.3.1.1.41030-ui26.js";
+        private const string CurrentPageName = "smartplaylist.3.1.3.41030-ui27.html";
+        private const string CurrentHtmlResourceName = "smartplaylist.3.1.3.41030-ui27.html";
+        private const string CurrentStylesheetName = "smartplaylist.3.1.3.41030-ui27.css";
+        private const string CurrentScriptName = "smartplaylist.3.1.3.41030-ui27.js";
 
         public readonly ILogger Logger;
         private readonly ISessionManager _sessionManager;
@@ -128,6 +128,21 @@ namespace SmartPlaylist
                     EnableInMainMenu = true,
                     MenuIcon = "subscriptions",
                     IsMainConfigPage = true
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.1.1.41030-ui26.html",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentHtmlResourceName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.1.1.41030-ui26.js",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentScriptName
+                },
+                new PluginPageInfo
+                {
+                    Name = "smartplaylist.3.1.1.41030-ui26.css",
+                    EmbeddedResourcePath = GetType().Namespace + ".Configuration." + CurrentStylesheetName
                 },
                 new PluginPageInfo
                 {
