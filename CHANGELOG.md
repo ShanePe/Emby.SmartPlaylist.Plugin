@@ -1,6 +1,13 @@
 # ChangeLog
 ## Unreleased
 
+## Version 3.1.2.41030
+  ## Bug
+  - Keep Live playlists in sync after batched playback and user-data changes by reconciling against the full current library source.
+
+  ## Tests
+  - Add coverage for inactivity-based batching and the absolute flush limit.
+
 ## Version 3.1.1.41030
   ## Bug
   - Refresh live playlists from current library items instead of relying on stale playlist contents.
